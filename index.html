@@ -23,7 +23,6 @@
             position: relative;
         }
 
-        /* 全体コンテナ */
         .container {
             width: 100%;
             max-width: 600px;
@@ -31,7 +30,6 @@
             z-index: 2;
         }
 
-        /* ロゴ画像 */
         .page-logo {
             width: 250px;
             max-width: 100%;
@@ -40,7 +38,6 @@
             display: block;
         }
 
-        /* ロゴ直下のテキスト */
         .logo-tagline {
             font-family: "ＭＳ Ｐゴシック", "MS PGothic", "Osaka", sans-serif;
             font-size: 0.95rem;
@@ -50,7 +47,6 @@
             font-weight: normal;
         }
 
-        /* 手描きメインタイトル */
         .site-title {
             margin: 16px auto;
         }
@@ -63,7 +59,6 @@
             margin: auto;
         }
 
-        /* 読み上げ用テキスト */
         .sr-only {
             position: absolute;
             width: 1px;
@@ -74,7 +69,6 @@
             white-space: nowrap;
         }
 
-        /* 動画プレイヤーの外枠 */
         .video-wrapper {
             position: relative;
             width: 100%;
@@ -99,29 +93,33 @@
             margin-bottom: 20px;
         }
 
-        /* 手描き風ボタン */
+
+        /* =====================================
+           クレヨンで描いたボタン
+        ===================================== */
+
         button {
-            background: #1a1a1a99;
+            appearance: none;
+            -webkit-appearance: none;
+            background: transparent;
+            border: none;
+            border-radius: 0;
             color: #fff;
-            border: 1px solid #ddd;
-            border-radius: 2% 5% 3% 4%;
-            padding: 10px 24px;
-            font-size: 1rem;
+            padding: 0;
             cursor: pointer;
-            font-weight: bold;
             box-shadow: none;
             text-shadow: none;
-            transition: all 0.1s;
+            transition: opacity 0.1s, transform 0.1s;
             margin-bottom: 20px;
+            -webkit-tap-highlight-color: transparent;
         }
 
         button:hover {
-            background: #ffffff15;
+            opacity: 0.75;
         }
 
         button:active {
-            transform: translateY(1px);
-            background: #ffffff25;
+            transform: scale(0.96) rotate(-1deg);
         }
 
         button:disabled {
@@ -130,33 +128,59 @@
         }
 
         button:focus-visible {
-            outline: 2px solid white;
+            outline: 1px dashed white;
             outline-offset: 4px;
         }
 
         #search-btn {
-            padding: 4px 12px;
+            position: relative;
+            padding: 0;
         }
 
         #search-btn canvas {
             display: block;
-            width: 220px;
-            max-width: 65vw;
-            height: 48px;
+            width: 270px;
+            max-width: 80vw;
+            height: 85px;
+            pointer-events: none;
         }
 
+
         /* BGM操作ボタン */
+
         #sound-toggle {
             position: fixed;
             bottom: 15px;
             right: 15px;
             z-index: 9999;
             margin: 0;
-            font: 12px monospace;
-            padding: 7px 14px;
+            padding: 0;
         }
 
+        #sound-toggle canvas {
+            display: block;
+            width: 155px;
+            height: 60px;
+            pointer-events: none;
+        }
+
+        @media (max-width: 480px) {
+
+            #sound-toggle {
+                bottom: 8px;
+                right: 8px;
+            }
+
+            #sound-toggle canvas {
+                width: 125px;
+                height: 52px;
+            }
+
+        }
+
+
         /* 説明文パネル */
+
         .description-panel {
             margin-top: 20px;
             text-align: left;
@@ -190,7 +214,9 @@
             line-height: 1.8;
         }
 
+
         /* 暗渠ネットワークとGIF画像 */
+
         .signature-area {
             display: flex;
             align-items: center;
@@ -214,7 +240,9 @@
             object-fit: contain;
         }
 
+
         /* クレヨン背景 */
+
         #crayon-canvas {
             position: fixed;
             top: 0;
@@ -227,41 +255,72 @@
         }
 
     </style>
+
 </head>
 
 <body>
 
+
 <!-- BGM -->
+
 <audio id="bgm" src="./bgm.wav" loop preload="auto"></audio>
 
+
+<!-- 手描きBGM操作ボタン -->
+
 <button id="sound-toggle" type="button" aria-pressed="true">
-    sound ON
+
+    <span class="sr-only" id="sound-label">
+        sound ON
+    </span>
+
+    <canvas id="rawsound" aria-hidden="true"></canvas>
+
 </button>
 
+
 <!-- 背景クレヨンレイヤー -->
-<canvas id="crayon-canvas"></canvas>
+
+<canvas id="crayon-canvas" aria-hidden="true"></canvas>
+
 
 <div class="container">
 
     <!-- ロゴ画像 -->
-    <img src="new_rogowhite.png" alt="サイトロゴ" class="page-logo">
+
+    <img src="new_rogowhite.png"
+         alt="サイトロゴ"
+         class="page-logo">
 
     <div class="logo-tagline">
         暗渠ネットワークは、安全です。
     </div>
 
+
     <!-- 手描きタイトル -->
+
     <h1 class="site-title">
-        <span class="sr-only">life zap operater</span>
+
+        <span class="sr-only">
+            life zap operater
+        </span>
+
         <canvas id="rawtitle" aria-hidden="true"></canvas>
+
     </h1>
 
+
     <!-- 動画枠 -->
+
     <div class="video-wrapper" id="player-container">
+
         <div id="player" class="w-full h-full"></div>
+
     </div>
 
+
     <!-- 情報パネル -->
+
     <div class="info-panel">
 
         <div id="video-title"
@@ -274,7 +333,9 @@
 
     </div>
 
-    <!-- 手描きボタン -->
+
+    <!-- クレヨンの囲い付きボタン -->
+
     <button id="search-btn" onclick="findRandomVideo()">
 
         <span class="sr-only" id="search-label">
@@ -285,11 +346,14 @@
 
     </button>
 
+
     <div id="error-msg"
          style="color:#ff6b6b; margin-bottom:15px;">
     </div>
 
+
     <!-- 説明文 -->
+
     <div class="description-panel">
 
         <div class="concept-heading">
@@ -332,6 +396,7 @@
             また、他者の人生への過剰な干渉は、お客様ご自身が現実の人生に戻れなくなる危険性を伴います。一期一会の風景との出会いを大切に、節度を持ったご利用をお願い申し上げます。
         </p>
 
+
         <div class="signature-area">
 
             <span class="signature-text">
@@ -347,6 +412,7 @@
     </div>
 
 </div>
+
 
 <script>
 
@@ -376,26 +442,39 @@
     bgm.volume = 0.5;
     bgm.loop = true;
 
+
     function updateSoundButton() {
 
-        soundToggle.textContent = !soundEnabled
+        const label = !soundEnabled
             ? "sound OFF"
             : autoplayBlocked
                 ? "sound START"
                 : "sound ON";
+
+        document.getElementById("sound-label")
+            .textContent = label;
 
         soundToggle.setAttribute(
             "aria-pressed",
             String(soundEnabled)
         );
 
+        drawCrayonButton(
+            "rawsound",
+            label.toUpperCase(),
+            true
+        );
+
     }
+
 
     function syncBGM() {
 
         if (!soundEnabled || videoPlaying) {
+
             bgm.pause();
             return;
+
         }
 
         bgm.play().then(() => {
@@ -425,6 +504,7 @@
 
     }
 
+
     soundToggle.addEventListener("click", () => {
 
         if (autoplayBlocked && soundEnabled) {
@@ -442,20 +522,20 @@
 
     });
 
+
     // 自動再生制限への対応
+
     for (const type of ["click", "keydown"]) {
 
         document.addEventListener(type, event => {
 
-            if (event.target !== soundToggle) {
+            if (!soundToggle.contains(event.target)) {
                 syncBGM();
             }
 
         });
 
     }
-
-    syncBGM();
 
 
     // ==========================================
@@ -481,12 +561,14 @@
 
     }
 
+
     function handleVideoError() {
 
         videoPlaying = false;
         syncBGM();
 
     }
+
 
     function onYouTubeIframeAPIReady() {
 
@@ -510,7 +592,9 @@
             events: {
 
                 onReady: () => {
+
                     isPlayerReady = true;
+
                 },
 
                 onStateChange: handleVideoState,
@@ -545,7 +629,9 @@
         }
 
         btn.disabled = true;
+
         setSearchLabel("Searching...");
+
         msg.textContent = "";
 
         try {
@@ -562,7 +648,9 @@
             }
 
             const response = await fetch(url, {
+
                 cache: "no-store"
+
             });
 
             if (response.status === 503) {
@@ -654,17 +742,22 @@
 
     const glyph = {
 
-        L: [
-            [.2,0,.1,1,.9,.95]
+        A: [
+            [0,1,.45,0,1,1],
+            [.2,.64,.8,.58]
         ],
 
-        I: [
-            [.45,0,.5,1]
+        B: [
+            [.1,1,.1,0,.7,.03,.92,.23,.7,.46,.1,.48],
+            [.1,.48,.8,.5,.98,.75,.7,.98,.1,1]
         ],
 
-        F: [
-            [.15,1,.1,0,.9,.04],
-            [.12,.45,.75,.4]
+        C: [
+            [.95,.1,.5,0,.1,.2,.05,.75,.4,1,.95,.85]
+        ],
+
+        D: [
+            [.1,1,.1,0,.6,.03,.92,.25,.98,.6,.75,.9,.1,1]
         ],
 
         E: [
@@ -672,52 +765,13 @@
             [.12,.48,.75,.43]
         ],
 
-        Z: [
-            [0,.05,.95,0,.05,1,1,.94]
+        F: [
+            [.15,1,.1,0,.9,.04],
+            [.12,.45,.75,.4]
         ],
 
-        A: [
-            [0,1,.45,0,1,1],
-            [.2,.64,.8,.58]
-        ],
-
-        P: [
-            [.1,1,.08,0,.7,.02,.94,.23,.8,.48,.12,.5]
-        ],
-
-        O: [
-            [.45,0,.08,.16,0,.65,.25,.98,.75,.95,.98,.55,.85,.1,.45,0]
-        ],
-
-        R: [
-            [.1,1,.1,0,.8,.02,.94,.27,.65,.48,.1,.48],
-            [.4,.48,.98,1]
-        ],
-
-        T: [
-            [0,.02,1,0],
-            [.52,0,.47,1]
-        ],
-
-        N: [
-            [.1,1,.05,0,.9,1,.95,0]
-        ],
-
-        X: [
-            [0,0,1,1],
-            [1,0,0,1]
-        ],
-
-        M: [
-            [0,1,.1,0,.5,.65,.9,0,1,1]
-        ],
-
-        S: [
-            [.95,.1,.55,0,.1,.2,.15,.4,.85,.65,.95,.83,.5,1,0,.85]
-        ],
-
-        C: [
-            [.95,.1,.5,0,.1,.2,.05,.75,.4,1,.95,.85]
+        G: [
+            [.95,.1,.4,0,.05,.3,.1,.8,.5,1,.95,.8,.95,.5,.55,.5]
         ],
 
         H: [
@@ -726,8 +780,82 @@
             [.1,.5,.9,.45]
         ],
 
-        G: [
-            [.95,.1,.4,0,.05,.3,.1,.8,.5,1,.95,.8,.95,.5,.55,.5]
+        I: [
+            [.45,0,.5,1]
+        ],
+
+        J: [
+            [.8,0,.8,.8,.55,1,.2,.9,.05,.7]
+        ],
+
+        K: [
+            [.1,0,.1,1],
+            [.95,0,.15,.55,.98,1]
+        ],
+
+        L: [
+            [.2,0,.1,1,.9,.95]
+        ],
+
+        M: [
+            [0,1,.1,0,.5,.65,.9,0,1,1]
+        ],
+
+        N: [
+            [.1,1,.05,0,.9,1,.95,0]
+        ],
+
+        O: [
+            [.45,0,.08,.16,0,.65,.25,.98,.75,.95,.98,.55,.85,.1,.45,0]
+        ],
+
+        P: [
+            [.1,1,.08,0,.7,.02,.94,.23,.8,.48,.12,.5]
+        ],
+
+        Q: [
+            [.45,0,.08,.16,0,.65,.25,.98,.75,.95,.98,.55,.85,.1,.45,0],
+            [.55,.65,1.05,1.1]
+        ],
+
+        R: [
+            [.1,1,.1,0,.8,.02,.94,.27,.65,.48,.1,.48],
+            [.4,.48,.98,1]
+        ],
+
+        S: [
+            [.95,.1,.55,0,.1,.2,.15,.4,.85,.65,.95,.83,.5,1,0,.85]
+        ],
+
+        T: [
+            [0,.02,1,0],
+            [.52,0,.47,1]
+        ],
+
+        U: [
+            [.08,0,.05,.65,.2,.93,.55,1,.9,.8,.95,0]
+        ],
+
+        V: [
+            [0,0,.45,1,1,0]
+        ],
+
+        W: [
+            [0,0,.2,1,.5,.4,.75,1,1,0]
+        ],
+
+        X: [
+            [0,0,1,1],
+            [1,0,0,1]
+        ],
+
+        Y: [
+            [0,0,.5,.5,1,0],
+            [.5,.5,.45,1]
+        ],
+
+        Z: [
+            [0,.05,.95,0,.05,1,1,.94]
         ],
 
         ".": [
@@ -785,11 +913,93 @@
 
         }
 
+        g.globalAlpha = 1;
+
     }
 
 
     // ==========================================
-    // 白いクレヨンの手描き文字
+    // 白いクレヨンの文字を描画
+    // ==========================================
+
+    function drawLetterRow(
+        g,
+        W,
+        str,
+        top,
+        h,
+        r,
+        thickness = 1,
+        margin = 12
+    ) {
+
+        const step = Math.min(
+
+            h * 0.75,
+
+            (W - margin) / str.length
+
+        );
+
+        let x = (W - step * str.length) / 2;
+
+        for (const ch of str) {
+
+            const y = top +
+                (r() - 0.5) * Math.min(12, h * 0.25);
+
+            const ww = step *
+                (0.57 + r() * 0.25);
+
+            const hh = h *
+                (0.8 + r() * 0.35);
+
+            const slant = (r() - 0.5) *
+                Math.min(13, step * 0.45);
+
+            for (const p of glyph[ch] || []) {
+
+                for (
+                    let j = 0;
+                    j < p.length - 2;
+                    j += 2
+                ) {
+
+                    wax(
+
+                        g,
+
+                        x + p[j] * ww +
+                        p[j + 1] * slant,
+
+                        y + p[j + 1] * hh,
+
+                        x + p[j + 2] * ww +
+                        p[j + 3] * slant,
+
+                        y + p[j + 3] * hh,
+
+                        (3 + r() * 3) * thickness,
+
+                        "#fff",
+
+                        r
+
+                    );
+
+                }
+
+            }
+
+            x += step;
+
+        }
+
+    }
+
+
+    // ==========================================
+    // メインタイトルの描画
     // ==========================================
 
     function lettering(id, rows) {
@@ -811,77 +1021,281 @@
 
         for (const [str, top, h] of rows) {
 
-            const step = Math.min(
-                h * 0.75,
-                (W - 12) / str.length
+            drawLetterRow(
+                g,
+                W,
+                str,
+                top,
+                h,
+                r
             );
-
-            let x = (W - step * str.length) / 2;
-
-            for (const ch of str) {
-
-                const y = top +
-                    (r() - 0.5) * Math.min(12, h * 0.25);
-
-                const ww = step *
-                    (0.57 + r() * 0.25);
-
-                const hh = h *
-                    (0.8 + r() * 0.35);
-
-                const slant = (r() - 0.5) *
-                    Math.min(13, step * 0.45);
-
-                for (const p of glyph[ch] || []) {
-
-                    for (
-                        let j = 0;
-                        j < p.length - 2;
-                        j += 2
-                    ) {
-
-                        wax(
-
-                            g,
-
-                            x + p[j] * ww +
-                            p[j + 1] * slant,
-
-                            y + p[j + 1] * hh,
-
-                            x + p[j + 2] * ww +
-                            p[j + 3] * slant,
-
-                            y + p[j + 3] * hh,
-
-                            3 + r() * 3,
-
-                            "#fff",
-
-                            r
-
-                        );
-
-                    }
-
-                }
-
-                x += step;
-
-            }
 
         }
 
     }
+
+
+    // ==========================================
+    // 雑にクレヨンで描いた楕円形の囲い
+    // ==========================================
+
+    function drawRoughOval(g, W, H, r, small) {
+
+        const cx = W / 2;
+        const cy = H / 2;
+
+        const rx = W / 2 - 10;
+        const ry = H / 2 - 10;
+
+        const points = [];
+
+        const count = 100;
+
+        const rotation = -0.045;
+
+        const phase = r() * Math.PI * 2;
+
+        // 完全な楕円ではなく、
+        // 手の動きによる歪みを加える
+
+        for (let i = 0; i <= count; i++) {
+
+            const t = i / count * Math.PI * 2;
+
+            const distortion =
+
+                1 +
+
+                Math.sin(t * 3 + phase) * 0.045 +
+
+                Math.cos(t * 5 - phase) * 0.025;
+
+            const px =
+
+                Math.cos(t) * rx * distortion +
+
+                Math.sin(t * 9 + phase) * 1.5;
+
+            const py =
+
+                Math.sin(t) * ry * distortion +
+
+                Math.cos(t * 7) * 1.8;
+
+            const x = cx +
+
+                px * Math.cos(rotation) -
+
+                py * Math.sin(rotation);
+
+            const y = cy +
+
+                px * Math.sin(rotation) +
+
+                py * Math.cos(rotation);
+
+            points.push([x, y]);
+
+        }
+
+
+        // メインのクレヨン線
+
+        for (let i = 0; i < points.length - 1; i++) {
+
+            const p = points[i];
+            const q = points[i + 1];
+
+            const pressure =
+
+                0.6 +
+
+                Math.abs(
+                    Math.sin(i * 0.11 + phase)
+                ) * 0.7;
+
+            const width =
+
+                (small ? 3.5 : 5) * pressure;
+
+            wax(
+
+                g,
+
+                p[0],
+                p[1],
+
+                q[0],
+                q[1],
+
+                width,
+
+                "#ffffff",
+
+                r,
+
+                10
+
+            );
+
+        }
+
+
+        // 描き直した跡を部分的に追加
+        // 一筆で綺麗に閉じた形にしない
+
+        for (let i = 8; i < 43; i++) {
+
+            const p = points[i];
+            const q = points[i + 1];
+
+            const offset =
+
+                Math.sin(i * 0.2) * 2.5;
+
+            wax(
+
+                g,
+
+                p[0] + offset,
+                p[1] - 2,
+
+                q[0] + offset,
+                q[1] - 2,
+
+                small ? 2 : 3,
+
+                "#ffffff",
+
+                r,
+
+                5
+
+            );
+
+        }
+
+
+        // 線の始点と終点が重なった跡
+
+        for (let i = 0; i < 12; i++) {
+
+            const p = points[i];
+            const q = points[i + 1];
+
+            wax(
+
+                g,
+
+                p[0] - 2,
+                p[1] + 2,
+
+                q[0] - 2,
+                q[1] + 2,
+
+                small ? 2.5 : 3.5,
+
+                "#ffffff",
+
+                r,
+
+                7
+
+            );
+
+        }
+
+    }
+
+
+    // ==========================================
+    // クレヨンの文字と囲いを描くボタン
+    // ==========================================
+
+    function drawCrayonButton(id, label, small = false) {
+
+        const c = document.getElementById(id);
+
+        const W = c.clientWidth;
+        const H = c.clientHeight;
+
+        if (!W || !H) return;
+
+        c.width = W * 2;
+        c.height = H * 2;
+
+        const g = c.getContext("2d");
+
+        g.scale(2, 2);
+
+        const outlineRandom = rng(
+            small ? 1942 : 562
+        );
+
+        const textRandom = rng(
+            small ? 1092 : 892
+        );
+
+
+        // 雑なクレヨンの囲い
+
+        drawRoughOval(
+
+            g,
+
+            W,
+            H,
+
+            outlineRandom,
+
+            small
+
+        );
+
+
+        // 囲いの中央に手描き文字
+
+        const h = small ? 17 : 24;
+
+        const top = (H - h) / 2;
+
+        drawLetterRow(
+
+            g,
+
+            W,
+
+            label,
+
+            top,
+
+            h,
+
+            textRandom,
+
+            small ? 0.72 : 1,
+
+            small ? 32 : 40
+
+        );
+
+    }
+
 
     function setSearchLabel(label) {
 
         document.getElementById("search-label")
             .textContent = label;
 
-        lettering("rawbutton", [
-            [label.toUpperCase(), 9, 24]
-        ]);
+        drawCrayonButton(
+
+            "rawbutton",
+
+            label.toUpperCase(),
+
+            false
+
+        );
 
     }
 
@@ -899,22 +1313,33 @@
     let resizeTimer;
     let lastFrame = -1;
 
+
     function setup() {
 
         // スマートフォンの負荷を抑える
+
         const scale = Math.min(
+
             1,
+
             1280 / Math.max(innerWidth, innerHeight)
+
         );
 
         const W = Math.max(
+
             1,
+
             Math.round(innerWidth * scale)
+
         );
 
         const H = Math.max(
+
             1,
+
             Math.round(innerHeight * scale)
+
         );
 
         canvas.width = W;
@@ -922,7 +1347,9 @@
 
         const r = rng(721);
 
+
         // クレヨンの色
+
         const colors = [
 
             "#d94136",
@@ -935,8 +1362,11 @@
 
         ];
 
-        // 不規則な手描きの線を生成
+
+        // 不規則な手描きの線
+
         const strokes = Array.from(
+
             { length: 32 },
 
             (_, i) => {
@@ -948,16 +1378,21 @@
                 const pts = [];
 
                 const len =
+
                     (100 + r() * 280) *
+
                     Math.max(W, H) / 650;
 
                 for (let j = 0; j < 110; j++) {
 
                     a +=
+
                         (r() - 0.5) * 0.48 +
+
                         Math.sin(j * 0.14 + i) * 0.07;
 
                     x += Math.cos(a) * len / 70;
+
                     y += Math.sin(a) * len / 70;
 
                     pts.push([x, y]);
@@ -978,8 +1413,11 @@
 
         );
 
+
         // 5枚の手描きフレームを生成
+
         frames = Array.from(
+
             { length: 5 },
 
             (_, f) => {
@@ -996,19 +1434,24 @@
                 for (const s of strokes) {
 
                     for (
+
                         let j = 0;
+
                         j < s.pts.length - 1;
+
                         j++
+
                     ) {
 
                         const p = s.pts[j];
                         const v = s.pts[j + 1];
 
-                        // 手描きアニメーションの揺れ
                         const dx =
+
                             Math.sin(j * 0.1 + f * 1.5) * 3;
 
                         const dy =
+
                             Math.cos(j * 0.13 + f) * 3;
 
                         wax(
@@ -1041,7 +1484,9 @@
 
         );
 
+
         // メインタイトル
+
         lettering("rawtitle", [
 
             ["LIFE ZAP", 6, 43],
@@ -1050,17 +1495,33 @@
 
         ]);
 
+
         // next memoriesボタン
+
         setSearchLabel(
+
             document.getElementById("search-label")
                 .textContent.trim()
+
         );
+
+
+        // soundボタン
+
+        updateSoundButton();
 
         lastFrame = -1;
 
     }
 
+
+    // ==========================================
+    // 初期描画
+    // ==========================================
+
     setup();
+
+    syncBGM();
 
 
     // ==========================================
@@ -1082,16 +1543,20 @@
 
     function animate(t) {
 
-        // 毎秒8コマのコマ撮り風アニメーション
+        // 毎秒8コマのコマ撮り風
+
         const f = Math.floor(t / 125) % 5;
 
         if (f !== lastFrame && frames[f]) {
 
             ctx.clearRect(
+
                 0,
                 0,
+
                 canvas.width,
                 canvas.height
+
             );
 
             ctx.drawImage(frames[f], 0, 0);
