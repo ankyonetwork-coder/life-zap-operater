@@ -261,9 +261,15 @@
 <body>
 
 
-<!-- BGM -->
+<!-- BGM：ページを開いた時点で自動再生 -->
 
-<audio id="bgm" src="./bgm.wav" loop preload="auto"></audio>
+<audio
+    id="bgm"
+    src="./bgm.wav"
+    autoplay
+    loop
+    preload="auto">
+</audio>
 
 
 <!-- 手描きBGM操作ボタン -->
@@ -441,6 +447,7 @@
 
     bgm.volume = 0.5;
     bgm.loop = true;
+    bgm.autoplay = true;
 
 
     function updateSoundButton() {
@@ -505,6 +512,8 @@
     }
 
 
+    // BGMのON・OFF切り替え
+
     soundToggle.addEventListener("click", () => {
 
         if (autoplayBlocked && soundEnabled) {
@@ -523,7 +532,8 @@
     });
 
 
-    // 自動再生制限への対応
+    // ブラウザが自動再生を禁止している場合、
+    // ページ内の最初の操作でBGMを再生する
 
     for (const type of ["click", "keydown"]) {
 
@@ -1055,8 +1065,8 @@
 
         const phase = r() * Math.PI * 2;
 
-        // 完全な楕円ではなく、
-        // 手の動きによる歪みを加える
+
+        // 手の動きによる不規則な歪み
 
         for (let i = 0; i <= count; i++) {
 
@@ -1142,7 +1152,6 @@
 
 
         // 描き直した跡を部分的に追加
-        // 一筆で綺麗に閉じた形にしない
 
         for (let i = 8; i < 43; i++) {
 
@@ -1516,10 +1525,12 @@
 
 
     // ==========================================
-    // 初期描画
+    // 初期描画とBGMの自動再生
     // ==========================================
 
     setup();
+
+    // ページを開いた時点でBGMを再生
 
     syncBGM();
 
