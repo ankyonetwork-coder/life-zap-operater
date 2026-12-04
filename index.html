@@ -30,6 +30,15 @@
             z-index: 2;
         }
 
+        /* フッターのロゴ */
+
+        .site-footer {
+            width: 100%;
+            margin-top: 40px;
+            padding: 20px 0 50px 0;
+            text-align: center;
+        }
+
         .page-logo {
             width: 250px;
             max-width: 100%;
@@ -42,10 +51,13 @@
             font-family: "ＭＳ Ｐゴシック", "MS PGothic", "Osaka", sans-serif;
             font-size: 0.95rem;
             color: #fff;
-            margin: 0 0 25px 0;
+            margin: 0;
             letter-spacing: 1px;
             font-weight: normal;
+            text-align: center;
         }
+
+        /* メインタイトル */
 
         .site-title {
             margin: 16px auto;
@@ -68,6 +80,8 @@
             clip-path: inset(50%);
             white-space: nowrap;
         }
+
+        /* 動画プレイヤー */
 
         .video-wrapper {
             position: relative;
@@ -289,18 +303,7 @@
 
 <div class="container">
 
-    <!-- ロゴ画像 -->
-
-    <img src="new_rogowhite.png"
-         alt="サイトロゴ"
-         class="page-logo">
-
-    <div class="logo-tagline">
-        暗渠ネットワークは、安全です。
-    </div>
-
-
-    <!-- 手描きタイトル -->
+    <!-- メインタイトル -->
 
     <h1 class="site-title">
 
@@ -400,6 +403,8 @@
         </p>
 
 
+        <!-- 暗渠ネットワークとGIF -->
+
         <div class="signature-area">
 
             <span class="signature-text">
@@ -413,6 +418,24 @@
         </div>
 
     </div>
+
+
+    <!-- =====================================
+         フッター
+         ヘッダーからロゴとテキストを移動
+    ====================================== -->
+
+    <footer class="site-footer">
+
+        <img src="new_rogowhite.png"
+             alt="暗渠ネットワークロゴ"
+             class="page-logo">
+
+        <div class="logo-tagline">
+            暗渠ネットワークは、安全です。
+        </div>
+
+    </footer>
 
 </div>
 
@@ -504,8 +527,6 @@
         let playPromise;
 
         try {
-
-            // ユーザーのタップから直接再生を実行
 
             playPromise = bgm.play();
 
@@ -653,7 +674,7 @@
 
 
     // ==========================================
-    // iPhone・Androidのタッチ操作に対応
+    // iPhone・Androidのタッチ操作
     // ==========================================
 
     function unlockAudio(event) {
