@@ -38,7 +38,7 @@
 
 
         /* =====================================
-           時間と連動する光のレイヤー
+           時間と連動する光
         ===================================== */
 
         #daylight-layer {
@@ -107,35 +107,35 @@
         }
 
         @keyframes ambient-breath {
-            0% {
+            from {
                 opacity: 0.85;
                 transform: scale(1);
             }
 
-            100% {
+            to {
                 opacity: 1;
                 transform: scale(1.06);
             }
         }
 
         @keyframes light-drift {
-            0% {
+            from {
                 opacity: 0.65;
                 transform: translate(-1%, -1%) rotate(-1deg);
             }
 
-            100% {
+            to {
                 opacity: 1;
                 transform: translate(2%, 1%) rotate(1deg);
             }
         }
 
         @keyframes haze-breath {
-            0% {
+            from {
                 opacity: 0.5;
             }
 
-            100% {
+            to {
                 opacity: 0.9;
             }
         }
@@ -272,10 +272,11 @@
 
 
         /* =====================================
-           説明文
+           折りたたみ式の説明文
         ===================================== */
 
         .description-panel {
+            width: 100%;
             margin-top: 20px;
             text-align: left;
             line-height: 1.8;
@@ -285,12 +286,77 @@
         }
 
         .concept-heading {
-            font-size: 1.4rem;
+            display: block;
+            list-style: none;
+            cursor: pointer;
+            font-size: 1rem;
             font-weight: normal;
             color: #fff;
-            margin-bottom: 25px;
             text-align: center;
-            letter-spacing: 2px;
+            line-height: 1.8;
+            letter-spacing: 1px;
+            margin: 0;
+            padding: 10px 0;
+            -webkit-tap-highlight-color: transparent;
+            transition: opacity 0.2s;
+        }
+
+        /* Safariの標準マーカーを非表示 */
+
+        .concept-heading::-webkit-details-marker {
+            display: none;
+        }
+
+        .concept-heading::marker {
+            content: "";
+        }
+
+        /* 折りたたみ用の白い矢印 */
+
+        .concept-heading::after {
+            content: "▼";
+            display: block;
+            font-size: 0.75rem;
+            margin-top: 8px;
+            color: #fff;
+            transition: transform 0.25s ease;
+        }
+
+        /* 展開時は矢印を上向きにする */
+
+        .description-panel[open] .concept-heading::after {
+            transform: rotate(180deg);
+        }
+
+        .concept-heading:hover {
+            opacity: 0.7;
+        }
+
+        .concept-heading:focus-visible {
+            outline: 1px dashed #fff;
+            outline-offset: 4px;
+        }
+
+        /* 展開される本文 */
+
+        .description-content {
+            padding-top: 15px;
+        }
+
+        .description-panel[open] .description-content {
+            animation: description-fade 0.4s ease;
+        }
+
+        @keyframes description-fade {
+            from {
+                opacity: 0;
+                transform: translateY(-5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .section-subheading {
@@ -311,6 +377,7 @@
 
         /* =====================================
            フッター
+           折りたたみの状態に関係なく常に表示
         ===================================== */
 
         .site-footer {
@@ -426,6 +493,10 @@
                 font-size: 0.85rem;
             }
 
+            .concept-heading {
+                font-size: 0.9rem;
+            }
+
             #light-rays {
                 filter: blur(15px);
             }
@@ -433,13 +504,14 @@
         }
 
 
-        /* 光の揺らぎを減らす端末設定への対応 */
+        /* アニメーション軽減設定への対応 */
 
         @media (prefers-reduced-motion: reduce) {
 
             #ambient-light,
             #light-rays,
-            #light-haze {
+            #light-haze,
+            .description-panel[open] .description-content {
                 animation: none;
             }
 
@@ -505,7 +577,9 @@
 <div class="container">
 
 
-    <!-- メインタイトル -->
+    <!-- =====================================
+         メインタイトル
+    ====================================== -->
 
     <h1 class="site-title">
 
@@ -518,7 +592,9 @@
     </h1>
 
 
-    <!-- 動画プレイヤー -->
+    <!-- =====================================
+         動画プレイヤー
+    ====================================== -->
 
     <div class="video-wrapper" id="player-container">
 
@@ -561,56 +637,62 @@
 
 
     <!-- =====================================
-         説明文
+         折りたたみ式の説明文
+         初期状態では閉じている
     ====================================== -->
 
-    <div class="description-panel">
+    <details class="description-panel">
 
-        <div class="concept-heading">
+        <summary class="concept-heading">
             【ご案内】当サイトのコンセプトおよびご利用に関する重要なお願い
+        </summary>
+
+        <div class="description-content">
+
+            <div class="section-subheading">
+                ■ インターネットの奥に埋もれた、何気ない風景との出会い
+            </div>
+
+            <p>
+                当サイトは、収集時の再生数100回未満というフィルターを通し、広大なインターネットの底にひっそりと息づく「何気ない風景」と出会うことができる場所です。
+            </p>
+
+            <p>
+                普段のインターネット空間で切り取られ、拡散されるような、強い感情や刺激的な出来事。あるいは「見せるために作られた瞬間」はここにはありません。そこにあるのは、ただ誰かが生きている時間の、飾らない断片だけです。
+            </p>
+
+            <p>
+                それらを眺めていると、見知らぬ誰かの人生を覗いているようでありながら、なぜかご自身の記憶の奥底に触れているような感覚を覚えるかもしれません。まるで古いホームビデオを見返すときのような、説明のつかない懐かしさや温かさがそこに存在しています。
+            </p>
+
+            <p>
+                車窓から流れる景色を眺めるように、ひとつの動画は目の前をすぐに通り過ぎていきます。次の記憶へ進むと、直前の映像は流れ去っていきます。けれど、その一瞬の映像のなかに、人の存在や生活の気配が確かに残されています。
+            </p>
+
+            <div class="section-subheading">
+                ■ Life Zap Operator ご利用上の制限と警告
+            </div>
+
+            <p>
+                当システムでは、定期的に収集された記憶の中から映像をお届けします。収集状況によっては、一時的に記憶が見つからない場合があります。
+            </p>
+
+            <p>
+                他者の人生を覗き見る際には、節度を持ったご利用をお願い申し上げます。
+            </p>
+
+            <p>
+                また、他者の人生への過剰な干渉は、お客様ご自身が現実の人生に戻れなくなる危険性を伴います。一期一会の風景との出会いを大切に、節度を持ったご利用をお願い申し上げます。
+            </p>
+
         </div>
 
-        <div class="section-subheading">
-            ■ インターネットの奥に埋もれた、何気ない風景との出会い
-        </div>
-
-        <p>
-            当サイトは、収集時の再生数100回未満というフィルターを通し、広大なインターネットの底にひっそりと息づく「何気ない風景」と出会うことができる場所です。
-        </p>
-
-        <p>
-            普段のインターネット空間で切り取られ、拡散されるような、強い感情や刺激的な出来事。あるいは「見せるために作られた瞬間」はここにはありません。そこにあるのは、ただ誰かが生きている時間の、飾らない断片だけです。
-        </p>
-
-        <p>
-            それらを眺めていると、見知らぬ誰かの人生を覗いているようでありながら、なぜかご自身の記憶の奥底に触れているような感覚を覚えるかもしれません。まるで古いホームビデオを見返すときのような、説明のつかない懐かしさや温かさがそこに存在しています。
-        </p>
-
-        <p>
-            車窓から流れる景色を眺めるように、ひとつの動画は目の前をすぐに通り過ぎていきます。次の記憶へ進むと、直前の映像は流れ去っていきます。けれど、その一瞬の映像のなかに、人の存在や生活の気配が確かに残されています。
-        </p>
-
-        <div class="section-subheading">
-            ■ Life Zap Operator ご利用上の制限と警告
-        </div>
-
-        <p>
-            当システムでは、定期的に収集された記憶の中から映像をお届けします。収集状況によっては、一時的に記憶が見つからない場合があります。
-        </p>
-
-        <p>
-            他者の人生を覗き見る際には、節度を持ったご利用をお願い申し上げます。
-        </p>
-
-        <p>
-            また、他者の人生への過剰な干渉は、お客様ご自身が現実の人生に戻れなくなる危険性を伴います。一期一会の風景との出会いを大切に、節度を持ったご利用をお願い申し上げます。
-        </p>
-
-    </div>
+    </details>
 
 
     <!-- =====================================
          フッター
+         折りたたみの外側に配置
     ====================================== -->
 
     <footer class="site-footer">
@@ -619,13 +701,15 @@
 
             <div class="footer-visuals">
 
-                <img src="new_rogowhite.png"
-                     alt="暗渠ネットワークロゴ"
-                     class="page-logo">
+                <img
+                    src="new_rogowhite.png"
+                    alt="暗渠ネットワークロゴ"
+                    class="page-logo">
 
-                <img src="ankyochan.gif"
-                     alt="暗渠ネットワークキャラクター"
-                     class="footer-gif">
+                <img
+                    src="ankyochan.gif"
+                    alt="暗渠ネットワークキャラクター"
+                    class="footer-gif">
 
             </div>
 
@@ -650,22 +734,19 @@
         document.getElementById("daylight-layer");
 
 
-    // nullの場合は現実の時刻を使用
-    // 17に変更すると夕方17時の光を確認できる
-    // 23.5に変更すると23時30分の光を確認できる
+    // null = 現実の時刻
+    // 17 = 夕方17時の光
+    // 23.5 = 深夜23時30分の光
 
     const DEBUG_HOUR = null;
 
 
     // 光全体の強さ
-    // 1.0 = 標準
-    // 0.5 = 半分の明るさ
-    // 1.3 = より強い日差し
 
     const LIGHT_INTENSITY = 1.0;
 
 
-    // 時間ごとの光の色・強さ・位置・角度
+    // 時間ごとの光の設定
 
     const lightTimeline = [
 
@@ -875,21 +956,16 @@
     function getLightState(hour) {
 
         let start = lightTimeline[0];
-
         let end = lightTimeline[1];
 
         for (let i = 0; i < lightTimeline.length - 1; i++) {
 
             if (
-
                 hour >= lightTimeline[i].hour &&
-
                 hour < lightTimeline[i + 1].hour
-
             ) {
 
                 start = lightTimeline[i];
-
                 end = lightTimeline[i + 1];
 
                 break;
@@ -898,89 +974,39 @@
 
         }
 
-
         const progress = Math.max(
-
             0,
-
             Math.min(
-
                 1,
-
                 (hour - start.hour) /
-
                 (end.hour - start.hour)
-
             )
-
         );
-
 
         const color = start.color.map(
-
-            (value, index) => {
-
-                return Math.round(
-
-                    lerp(
-
-                        value,
-
-                        end.color[index],
-
-                        progress
-
-                    )
-
-                );
-
-            }
-
+            (value, index) => Math.round(
+                lerp(value, end.color[index], progress)
+            )
         );
-
 
         return {
 
             color,
 
             strength: lerp(
-
                 start.strength,
-
                 end.strength,
-
                 progress
-
             ),
 
-            x: lerp(
+            x: lerp(start.x, end.x, progress),
 
-                start.x,
-
-                end.x,
-
-                progress
-
-            ),
-
-            y: lerp(
-
-                start.y,
-
-                end.y,
-
-                progress
-
-            ),
+            y: lerp(start.y, end.y, progress),
 
             angle: lerp(
-
                 start.angle,
-
                 end.angle,
-
                 progress
-
             )
 
         };
@@ -997,78 +1023,50 @@
         const light = getLightState(hour);
 
         const strength = Math.max(
-
             0,
-
             Math.min(
-
                 1,
-
                 light.strength * LIGHT_INTENSITY
-
             )
-
         );
 
-
         daylightLayer.style.setProperty(
-
             "--light-color",
-
             light.color.join(", ")
-
         );
 
-
         daylightLayer.style.setProperty(
-
             "--light-strength",
-
             strength.toFixed(4)
-
         );
 
-
         daylightLayer.style.setProperty(
-
             "--light-x",
-
             light.x.toFixed(3) + "%"
-
         );
 
-
         daylightLayer.style.setProperty(
-
             "--light-y",
-
             light.y.toFixed(3) + "%"
-
         );
 
-
         daylightLayer.style.setProperty(
-
             "--light-angle",
-
             light.angle.toFixed(3) + "deg"
-
         );
 
     }
 
 
-    // ページを開いた瞬間の時刻を反映
+    // 初期状態の光
 
     updateDaylight();
 
 
-    // 開きっぱなしでも光が変化する
+    // 1秒ごとに現実の時刻を反映
 
     setInterval(updateDaylight, 1000);
 
-
-    // 別タブやスリープから戻った場合も更新
 
     document.addEventListener("visibilitychange", () => {
 
@@ -1079,7 +1077,6 @@
         }
 
     });
-
 
     window.addEventListener("pageshow", updateDaylight);
 
@@ -1119,41 +1116,25 @@
     function updateSoundButton() {
 
         const label = !soundEnabled
-
             ? "sound OFF"
-
             : audioError
-
                 ? "sound ERROR"
-
                 : autoplayBlocked
-
                     ? "sound START"
-
                     : "sound ON";
-
 
         document.getElementById("sound-label")
             .textContent = label;
 
-
         soundToggle.setAttribute(
-
             "aria-pressed",
-
             String(soundEnabled)
-
         );
 
-
         drawCrayonButton(
-
             "rawsound",
-
             label.toUpperCase(),
-
             true
-
         );
 
     }
@@ -1169,9 +1150,7 @@
 
         }
 
-
         if (playPending) return;
-
 
         if (!bgm.paused) {
 
@@ -1183,13 +1162,11 @@
 
         }
 
-
         bgm.muted = false;
 
         playPending = true;
 
         let playPromise;
-
 
         try {
 
@@ -1209,7 +1186,6 @@
 
         }
 
-
         Promise.resolve(playPromise)
 
             .then(() => {
@@ -1218,13 +1194,11 @@
 
                 audioError = false;
 
-
                 if (!soundEnabled || videoPlaying) {
 
                     bgm.pause();
 
                 }
-
 
                 updateSoundButton();
 
@@ -1243,7 +1217,6 @@
                     console.error("BGM:", error);
 
                 }
-
 
                 updateSoundButton();
 
@@ -1268,13 +1241,7 @@
 
         updateSoundButton();
 
-        console.error(
-
-            "MP3 audio error:",
-
-            bgm.error
-
-        );
+        console.error("MP3 audio error:", bgm.error);
 
     });
 
@@ -1288,11 +1255,7 @@
 
             updateSoundButton();
 
-            console.error(
-
-                "bgm.mp3 could not be loaded."
-
-            );
+            console.error("bgm.mp3 could not be loaded.");
 
         });
 
@@ -1308,7 +1271,6 @@
             return;
 
         }
-
 
         autoplayBlocked = false;
 
@@ -1338,13 +1300,9 @@
             autoplayBlocked = false;
 
         } else if (
-
             soundEnabled &&
-
             bgm.paused &&
-
             !videoPlaying
-
         ) {
 
             soundEnabled = true;
@@ -1354,7 +1312,6 @@
             soundEnabled = !soundEnabled;
 
         }
-
 
         syncBGM();
 
@@ -1375,15 +1332,10 @@
 
         }
 
-
         if (
-
             soundEnabled &&
-
             !videoPlaying &&
-
             bgm.paused
-
         ) {
 
             syncBGM();
@@ -1392,42 +1344,25 @@
 
     }
 
-
     document.addEventListener(
-
         "touchend",
-
         unlockAudio,
-
         { passive: true }
-
     );
 
-
     document.addEventListener(
-
         "pointerup",
-
         unlockAudio
-
     );
 
-
     document.addEventListener(
-
         "click",
-
         unlockAudio
-
     );
 
-
     document.addEventListener(
-
         "keydown",
-
         unlockAudio
-
     );
 
 
@@ -1474,28 +1409,19 @@
         player = new YT.Player("player", {
 
             height: "100%",
-
             width: "100%",
-
             videoId: "",
-
 
             playerVars: {
 
                 autoplay: 1,
-
                 controls: 1,
-
                 disablekb: 0,
-
                 modestbranding: 1,
-
                 rel: 0,
-
                 playsinline: 1
 
             },
-
 
             events: {
 
@@ -1530,7 +1456,6 @@
         const msg =
             document.getElementById("error-msg");
 
-
         if (!isPlayerReady) {
 
             msg.textContent =
@@ -1540,39 +1465,31 @@
 
         }
 
-
         btn.disabled = true;
 
         setSearchLabel("Searching...");
 
         msg.textContent = "";
 
-
         try {
 
             const url =
                 new URL(WORKER_URL + "/video");
 
-
             if (lastVideoId) {
 
                 url.searchParams.set(
-
                     "exclude",
-
                     lastVideoId
-
                 );
 
             }
-
 
             const response = await fetch(url, {
 
                 cache: "no-store"
 
             });
-
 
             if (response.status === 503) {
 
@@ -1583,27 +1500,21 @@
 
             }
 
-
             if (!response.ok) {
 
                 throw new Error(
-
                     "Worker: " + response.status
-
                 );
 
             }
 
-
             const video = await response.json();
-
 
             if (!video.id) {
 
                 throw new Error("Invalid video");
 
             }
-
 
             videoPlaying = true;
 
@@ -1613,33 +1524,25 @@
 
             lastVideoId = video.id;
 
-
             document.getElementById("video-title")
                 .textContent = video.title;
-
 
             document.getElementById("video-stats")
                 .textContent =
                 `収集時の再生回数: ${video.viewCount} 回`;
-
 
         } catch (error) {
 
             msg.textContent =
                 "記憶の取得に失敗しました。時間をおいて再度お試しください。";
 
-
             videoPlaying = [1, 3].includes(
-
                 player.getPlayerState()
-
             );
-
 
             syncBGM();
 
             console.error(error);
-
 
         } finally {
 
@@ -1667,7 +1570,6 @@
                 1013904223
 
             ) >>> 0;
-
 
             return seed / 4294967296;
 
@@ -1810,47 +1712,28 @@
     // ==========================================
 
     function wax(
-
         g,
-
         x,
-
         y,
-
         x2,
-
         y2,
-
         w,
-
         color,
-
         r,
-
         density = 12
-
     ) {
 
         const d = Math.hypot(
-
             x2 - x,
-
             y2 - y
-
         );
-
 
         const n = Math.max(
-
             1,
-
             Math.ceil(d * density)
-
         );
 
-
         g.fillStyle = color;
-
 
         for (let i = 0; i < n; i++) {
 
@@ -1860,13 +1743,11 @@
 
             g.globalAlpha = 0.1 + r() * 0.6;
 
-
             g.fillRect(
 
                 x + (x2 - x) * t + o,
 
                 y + (y2 - y) * t +
-
                 (r() - 0.5) * w,
 
                 0.4 + r() * 1.9,
@@ -1876,7 +1757,6 @@
             );
 
         }
-
 
         g.globalAlpha = 1;
 
@@ -1888,23 +1768,14 @@
     // ==========================================
 
     function drawLetterRow(
-
         g,
-
         W,
-
         str,
-
         top,
-
         h,
-
         r,
-
         thickness = 1,
-
         margin = 12
-
     ) {
 
         const step = Math.min(
@@ -1915,9 +1786,7 @@
 
         );
 
-
         let x = (W - step * str.length) / 2;
-
 
         for (const ch of str) {
 
@@ -1927,32 +1796,24 @@
 
                 Math.min(12, h * 0.25);
 
-
             const ww = step *
 
                 (0.57 + r() * 0.25);
-
 
             const hh = h *
 
                 (0.8 + r() * 0.35);
 
-
             const slant = (r() - 0.5) *
 
                 Math.min(13, step * 0.45);
 
-
             for (const p of glyph[ch] || []) {
 
                 for (
-
                     let j = 0;
-
                     j < p.length - 2;
-
                     j += 2
-
                 ) {
 
                     wax(
@@ -1960,13 +1821,11 @@
                         g,
 
                         x + p[j] * ww +
-
                         p[j + 1] * slant,
 
                         y + p[j + 1] * hh,
 
                         x + p[j + 2] * ww +
-
                         p[j + 3] * slant,
 
                         y + p[j + 3] * hh,
@@ -1982,7 +1841,6 @@
                 }
 
             }
-
 
             x += step;
 
@@ -2000,42 +1858,28 @@
         const c = document.getElementById(id);
 
         const W = c.clientWidth;
-
         const H = c.clientHeight;
-
 
         if (!W || !H) return;
 
-
         c.width = W * 2;
-
         c.height = H * 2;
-
 
         const g = c.getContext("2d");
 
         const r = rng(892);
 
-
         g.scale(2, 2);
-
 
         for (const [str, top, h] of rows) {
 
             drawLetterRow(
-
                 g,
-
                 W,
-
                 str,
-
                 top,
-
                 h,
-
                 r
-
             );
 
         }
@@ -2050,13 +1894,10 @@
     function drawRoughOval(g, W, H, r, small) {
 
         const cx = W / 2;
-
         const cy = H / 2;
 
         const rx = W / 2 - 10;
-
         const ry = H / 2 - 10;
-
 
         const points = [];
 
@@ -2067,10 +1908,11 @@
         const phase = r() * Math.PI * 2;
 
 
+        // 不規則な歪み
+
         for (let i = 0; i <= count; i++) {
 
             const t = i / count * Math.PI * 2;
-
 
             const distortion =
 
@@ -2080,13 +1922,11 @@
 
                 Math.cos(t * 5 - phase) * 0.025;
 
-
             const px =
 
                 Math.cos(t) * rx * distortion +
 
                 Math.sin(t * 9 + phase) * 1.5;
-
 
             const py =
 
@@ -2094,20 +1934,17 @@
 
                 Math.cos(t * 7) * 1.8;
 
-
             const x = cx +
 
                 px * Math.cos(rotation) -
 
                 py * Math.sin(rotation);
 
-
             const y = cy +
 
                 px * Math.sin(rotation) +
 
                 py * Math.cos(rotation);
-
 
             points.push([x, y]);
 
@@ -2122,33 +1959,26 @@
 
             const q = points[i + 1];
 
-
             const pressure =
 
                 0.6 +
 
                 Math.abs(
-
                     Math.sin(i * 0.11 + phase)
-
                 ) * 0.7;
-
 
             const width =
 
                 (small ? 3.5 : 5) * pressure;
-
 
             wax(
 
                 g,
 
                 p[0],
-
                 p[1],
 
                 q[0],
-
                 q[1],
 
                 width,
@@ -2172,22 +2002,18 @@
 
             const q = points[i + 1];
 
-
             const offset =
 
                 Math.sin(i * 0.2) * 2.5;
-
 
             wax(
 
                 g,
 
                 p[0] + offset,
-
                 p[1] - 2,
 
                 q[0] + offset,
-
                 q[1] - 2,
 
                 small ? 2 : 3,
@@ -2211,17 +2037,14 @@
 
             const q = points[i + 1];
 
-
             wax(
 
                 g,
 
                 p[0] - 2,
-
                 p[1] + 2,
 
                 q[0] - 2,
-
                 q[1] + 2,
 
                 small ? 2.5 : 3.5,
@@ -2240,7 +2063,7 @@
 
 
     // ==========================================
-    // クレヨンボタン
+    // クレヨンボタンの描画
     // ==========================================
 
     function drawCrayonButton(id, label, small = false) {
@@ -2248,44 +2071,30 @@
         const c = document.getElementById(id);
 
         const W = c.clientWidth;
-
         const H = c.clientHeight;
-
 
         if (!W || !H) return;
 
-
         c.width = W * 2;
-
         c.height = H * 2;
-
 
         const g = c.getContext("2d");
 
-
         g.scale(2, 2);
 
-
         const outlineRandom = rng(
-
             small ? 1942 : 562
-
         );
-
 
         const textRandom = rng(
-
             small ? 1092 : 892
-
         );
-
 
         drawRoughOval(
 
             g,
 
             W,
-
             H,
 
             outlineRandom,
@@ -2294,11 +2103,9 @@
 
         );
 
-
         const h = small ? 17 : 24;
 
         const top = (H - h) / 2;
-
 
         drawLetterRow(
 
@@ -2328,7 +2135,6 @@
         document.getElementById("search-label")
             .textContent = label;
 
-
         drawCrayonButton(
 
             "rawbutton",
@@ -2347,12 +2153,9 @@
     // ==========================================
 
     const canvas =
-
         document.getElementById("crayon-canvas");
 
-
     const ctx = canvas.getContext("2d");
-
 
     let frames = [];
 
@@ -2371,7 +2174,6 @@
 
         );
 
-
         const W = Math.max(
 
             1,
@@ -2379,7 +2181,6 @@
             Math.round(innerWidth * scale)
 
         );
-
 
         const H = Math.max(
 
@@ -2389,11 +2190,9 @@
 
         );
 
-
         canvas.width = W;
 
         canvas.height = H;
-
 
         const r = rng(721);
 
@@ -2403,17 +2202,11 @@
         const colors = [
 
             "#d94136",
-
             "#c8a32b",
-
             "#436db8",
-
             "#649447",
-
             "#ad527c",
-
             "#d87936",
-
             "#8266a9"
 
         ];
@@ -2433,16 +2226,13 @@
 
                 let a = r() * 6.28;
 
-
                 const pts = [];
-
 
                 const len =
 
                     (100 + r() * 280) *
 
                     Math.max(W, H) / 650;
-
 
                 for (let j = 0; j < 110; j++) {
 
@@ -2452,16 +2242,13 @@
 
                         Math.sin(j * 0.14 + i) * 0.07;
 
-
                     x += Math.cos(a) * len / 70;
 
                     y += Math.sin(a) * len / 70;
 
-
                     pts.push([x, y]);
 
                 }
-
 
                 return {
 
@@ -2492,11 +2279,9 @@
 
                 b.height = H;
 
-
                 const q = b.getContext("2d");
 
                 const rr = rng(183 + f * 17);
-
 
                 for (const s of strokes) {
 
@@ -2514,27 +2299,22 @@
 
                         const v = s.pts[j + 1];
 
-
                         const dx =
 
                             Math.sin(j * 0.1 + f * 1.5) * 3;
 
-
                         const dy =
 
                             Math.cos(j * 0.13 + f) * 3;
-
 
                         wax(
 
                             q,
 
                             p[0] + dx,
-
                             p[1] + dy,
 
                             v[0] + dx,
-
                             v[1] + dy,
 
                             s.width,
@@ -2550,7 +2330,6 @@
                     }
 
                 }
-
 
                 return b;
 
@@ -2583,7 +2362,6 @@
         // soundボタン
 
         updateSoundButton();
-
 
         lastFrame = -1;
 
@@ -2620,34 +2398,27 @@
 
         const f = Math.floor(t / 125) % 5;
 
-
         if (f !== lastFrame && frames[f]) {
 
             ctx.clearRect(
 
                 0,
-
                 0,
 
                 canvas.width,
-
                 canvas.height
 
             );
 
-
             ctx.drawImage(frames[f], 0, 0);
-
 
             lastFrame = f;
 
         }
 
-
         requestAnimationFrame(animate);
 
     }
-
 
     requestAnimationFrame(animate);
 
