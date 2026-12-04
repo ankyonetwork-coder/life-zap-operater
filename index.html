@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>life zap operater</title>
+    <title>life zap operator</title>
 
     <style>
 
@@ -301,8 +301,6 @@
             transition: opacity 0.2s;
         }
 
-        /* Safariの標準マーカーを非表示 */
-
         .concept-heading::-webkit-details-marker {
             display: none;
         }
@@ -310,8 +308,6 @@
         .concept-heading::marker {
             content: "";
         }
-
-        /* 折りたたみ用の白い矢印 */
 
         .concept-heading::after {
             content: "▼";
@@ -321,8 +317,6 @@
             color: #fff;
             transition: transform 0.25s ease;
         }
-
-        /* 展開時は矢印を上向きにする */
 
         .description-panel[open] .concept-heading::after {
             transform: rotate(180deg);
@@ -336,8 +330,6 @@
             outline: 1px dashed #fff;
             outline-offset: 4px;
         }
-
-        /* 展開される本文 */
 
         .description-content {
             padding-top: 15px;
@@ -377,7 +369,6 @@
 
         /* =====================================
            フッター
-           折りたたみの状態に関係なく常に表示
         ===================================== */
 
         .site-footer {
@@ -504,8 +495,6 @@
         }
 
 
-        /* アニメーション軽減設定への対応 */
-
         @media (prefers-reduced-motion: reduce) {
 
             #ambient-light,
@@ -584,7 +573,7 @@
     <h1 class="site-title">
 
         <span class="sr-only">
-            life zap operater
+            life zap operator
         </span>
 
         <canvas id="rawtitle" aria-hidden="true"></canvas>
@@ -638,7 +627,6 @@
 
     <!-- =====================================
          折りたたみ式の説明文
-         初期状態では閉じている
     ====================================== -->
 
     <details class="description-panel">
@@ -692,7 +680,7 @@
 
     <!-- =====================================
          フッター
-         折りたたみの外側に配置
+         常に表示される
     ====================================== -->
 
     <footer class="site-footer">
@@ -735,8 +723,8 @@
 
 
     // null = 現実の時刻
-    // 17 = 夕方17時の光
-    // 23.5 = 深夜23時30分の光
+    // 17 = 夕方17時
+    // 23.5 = 深夜23時30分
 
     const DEBUG_HOUR = null;
 
@@ -915,8 +903,6 @@
     ];
 
 
-    // 数値を滑らかにつなぐ
-
     function lerp(a, b, t) {
 
         return a + (b - a) * t;
@@ -951,7 +937,7 @@
     }
 
 
-    // 現在時刻に対応する光を計算
+    // 時刻に対応する光を計算
 
     function getLightState(hour) {
 
@@ -1058,12 +1044,7 @@
     }
 
 
-    // 初期状態の光
-
     updateDaylight();
-
-
-    // 1秒ごとに現実の時刻を反映
 
     setInterval(updateDaylight, 1000);
 
@@ -1083,6 +1064,7 @@
 
     // ==========================================
     // Cloudflare Worker
+    // 既存のURLは変更しない
     // ==========================================
 
     const WORKER_URL =
@@ -2339,12 +2321,13 @@
 
 
         // メインタイトル
+        // 正しいスペル：OPERATOR
 
         lettering("rawtitle", [
 
             ["LIFE ZAP", 6, 43],
 
-            ["OPERATER", 62, 43]
+            ["OPERATOR", 62, 43]
 
         ]);
 
