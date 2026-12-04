@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>life zap operater</title>
 
     <style>
@@ -33,6 +34,110 @@
             max-width: 600px;
             position: relative;
             z-index: 2;
+        }
+
+
+        /* =====================================
+           時間と連動する光のレイヤー
+        ===================================== */
+
+        #daylight-layer {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+
+            --light-color: 90, 125, 205;
+            --light-strength: 0.36;
+            --light-x: 85%;
+            --light-y: 0%;
+            --light-angle: 235deg;
+        }
+
+        #ambient-light {
+            position: absolute;
+            inset: -10%;
+
+            background:
+                radial-gradient(
+                    ellipse at var(--light-x) var(--light-y),
+                    rgba(var(--light-color), var(--light-strength)) 0%,
+                    rgba(var(--light-color), calc(var(--light-strength) * 0.55)) 23%,
+                    rgba(var(--light-color), calc(var(--light-strength) * 0.16)) 48%,
+                    transparent 75%
+                );
+
+            animation: ambient-breath 24s ease-in-out infinite alternate;
+        }
+
+        #light-rays {
+            position: absolute;
+            inset: -15%;
+
+            background:
+                linear-gradient(
+                    var(--light-angle),
+                    transparent 10%,
+                    rgba(var(--light-color), calc(var(--light-strength) * 0.04)) 20%,
+                    rgba(var(--light-color), calc(var(--light-strength) * 0.28)) 31%,
+                    rgba(var(--light-color), calc(var(--light-strength) * 0.12)) 43%,
+                    transparent 65%
+                );
+
+            filter: blur(22px);
+
+            animation: light-drift 32s ease-in-out infinite alternate;
+        }
+
+        #light-haze {
+            position: absolute;
+            inset: 0;
+
+            background:
+                radial-gradient(
+                    ellipse at var(--light-x) 25%,
+                    rgba(var(--light-color), calc(var(--light-strength) * 0.15)),
+                    transparent 65%
+                );
+
+            animation: haze-breath 18s ease-in-out infinite alternate;
+        }
+
+        @keyframes ambient-breath {
+            0% {
+                opacity: 0.85;
+                transform: scale(1);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1.06);
+            }
+        }
+
+        @keyframes light-drift {
+            0% {
+                opacity: 0.65;
+                transform: translate(-1%, -1%) rotate(-1deg);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translate(2%, 1%) rotate(1deg);
+            }
+        }
+
+        @keyframes haze-breath {
+            0% {
+                opacity: 0.5;
+            }
+
+            100% {
+                opacity: 0.9;
+            }
         }
 
 
@@ -219,9 +324,6 @@
             text-align: center;
         }
 
-
-        /* ロゴ・GIF・テキストをまとめる */
-
         .footer-group {
             width: 100%;
             max-width: 400px;
@@ -230,9 +332,6 @@
             align-items: center;
             margin: 0 auto;
         }
-
-
-        /* ロゴとGIFの横並び */
 
         .footer-visuals {
             display: grid;
@@ -243,9 +342,6 @@
             gap: 0;
         }
 
-
-        /* ロゴ画像 */
-
         .page-logo {
             display: block;
             width: 100%;
@@ -255,9 +351,6 @@
             object-fit: contain;
         }
 
-
-        /* キャラクターGIF */
-
         .footer-gif {
             display: block;
             width: 100%;
@@ -266,9 +359,6 @@
             margin: 0;
             object-fit: contain;
         }
-
-
-        /* 2つの画像の中央下にテキスト */
 
         .logo-tagline {
             width: 100%;
@@ -336,6 +426,23 @@
                 font-size: 0.85rem;
             }
 
+            #light-rays {
+                filter: blur(15px);
+            }
+
+        }
+
+
+        /* 光の揺らぎを減らす端末設定への対応 */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            #ambient-light,
+            #light-rays,
+            #light-haze {
+                animation: none;
+            }
+
         }
 
     </style>
@@ -343,6 +450,21 @@
 </head>
 
 <body>
+
+
+<!-- =====================================
+     時間と連動する光
+===================================== -->
+
+<div id="daylight-layer" aria-hidden="true">
+
+    <div id="ambient-light"></div>
+
+    <div id="light-rays"></div>
+
+    <div id="light-haze"></div>
+
+</div>
 
 
 <!-- =====================================
@@ -383,9 +505,7 @@
 <div class="container">
 
 
-    <!-- =====================================
-         メインタイトル
-    ====================================== -->
+    <!-- メインタイトル -->
 
     <h1 class="site-title">
 
@@ -491,8 +611,6 @@
 
     <!-- =====================================
          フッター
-         ロゴとGIFを横並び
-         テキストを2つの画像の中央下に配置
     ====================================== -->
 
     <footer class="site-footer">
@@ -523,6 +641,448 @@
 
 
 <script>
+
+    // ==========================================
+    // 現実の時間と連動する光
+    // ==========================================
+
+    const daylightLayer =
+        document.getElementById("daylight-layer");
+
+
+    // nullの場合は現実の時刻を使用
+    // 17に変更すると夕方17時の光を確認できる
+    // 23.5に変更すると23時30分の光を確認できる
+
+    const DEBUG_HOUR = null;
+
+
+    // 光全体の強さ
+    // 1.0 = 標準
+    // 0.5 = 半分の明るさ
+    // 1.3 = より強い日差し
+
+    const LIGHT_INTENSITY = 1.0;
+
+
+    // 時間ごとの光の色・強さ・位置・角度
+
+    const lightTimeline = [
+
+        {
+            hour: 0,
+            color: [90, 125, 205],
+            strength: 0.36,
+            x: 85,
+            y: 0,
+            angle: 235
+        },
+
+        {
+            hour: 3,
+            color: [85, 110, 185],
+            strength: 0.28,
+            x: 65,
+            y: -10,
+            angle: 190
+        },
+
+        {
+            hour: 4,
+            color: [100, 130, 190],
+            strength: 0.32,
+            x: 25,
+            y: 0,
+            angle: 140
+        },
+
+        {
+            hour: 5,
+            color: [200, 135, 165],
+            strength: 0.40,
+            x: 5,
+            y: 15,
+            angle: 125
+        },
+
+        {
+            hour: 6,
+            color: [255, 174, 140],
+            strength: 0.55,
+            x: 0,
+            y: 15,
+            angle: 125
+        },
+
+        {
+            hour: 8,
+            color: [255, 215, 170],
+            strength: 0.60,
+            x: 15,
+            y: 0,
+            angle: 140
+        },
+
+        {
+            hour: 9,
+            color: [255, 231, 180],
+            strength: 0.65,
+            x: 25,
+            y: -5,
+            angle: 150
+        },
+
+        {
+            hour: 12,
+            color: [255, 248, 220],
+            strength: 0.75,
+            x: 50,
+            y: -15,
+            angle: 180
+        },
+
+        {
+            hour: 14,
+            color: [255, 235, 190],
+            strength: 0.70,
+            x: 65,
+            y: -5,
+            angle: 205
+        },
+
+        {
+            hour: 15,
+            color: [255, 210, 135],
+            strength: 0.65,
+            x: 75,
+            y: 0,
+            angle: 215
+        },
+
+        {
+            hour: 16,
+            color: [255, 175, 90],
+            strength: 0.75,
+            x: 90,
+            y: 5,
+            angle: 230
+        },
+
+        {
+            hour: 17,
+            color: [255, 136, 55],
+            strength: 0.85,
+            x: 100,
+            y: 10,
+            angle: 235
+        },
+
+        {
+            hour: 18,
+            color: [245, 100, 65],
+            strength: 0.65,
+            x: 100,
+            y: 20,
+            angle: 245
+        },
+
+        {
+            hour: 18.5,
+            color: [220, 77, 65],
+            strength: 0.55,
+            x: 100,
+            y: 30,
+            angle: 250
+        },
+
+        {
+            hour: 19,
+            color: [145, 100, 165],
+            strength: 0.42,
+            x: 95,
+            y: 15,
+            angle: 245
+        },
+
+        {
+            hour: 20,
+            color: [100, 125, 200],
+            strength: 0.36,
+            x: 90,
+            y: 0,
+            angle: 235
+        },
+
+        {
+            hour: 22,
+            color: [110, 145, 220],
+            strength: 0.38,
+            x: 90,
+            y: -5,
+            angle: 235
+        },
+
+        {
+            hour: 24,
+            color: [90, 125, 205],
+            strength: 0.36,
+            x: 85,
+            y: 0,
+            angle: 235
+        }
+
+    ];
+
+
+    // 数値を滑らかにつなぐ
+
+    function lerp(a, b, t) {
+
+        return a + (b - a) * t;
+
+    }
+
+
+    // 端末の現在時刻を取得
+
+    function getCurrentHour() {
+
+        if (DEBUG_HOUR !== null) {
+
+            return ((DEBUG_HOUR % 24) + 24) % 24;
+
+        }
+
+        const now = new Date();
+
+        return (
+
+            now.getHours() +
+
+            now.getMinutes() / 60 +
+
+            now.getSeconds() / 3600 +
+
+            now.getMilliseconds() / 3600000
+
+        );
+
+    }
+
+
+    // 現在時刻に対応する光を計算
+
+    function getLightState(hour) {
+
+        let start = lightTimeline[0];
+
+        let end = lightTimeline[1];
+
+        for (let i = 0; i < lightTimeline.length - 1; i++) {
+
+            if (
+
+                hour >= lightTimeline[i].hour &&
+
+                hour < lightTimeline[i + 1].hour
+
+            ) {
+
+                start = lightTimeline[i];
+
+                end = lightTimeline[i + 1];
+
+                break;
+
+            }
+
+        }
+
+
+        const progress = Math.max(
+
+            0,
+
+            Math.min(
+
+                1,
+
+                (hour - start.hour) /
+
+                (end.hour - start.hour)
+
+            )
+
+        );
+
+
+        const color = start.color.map(
+
+            (value, index) => {
+
+                return Math.round(
+
+                    lerp(
+
+                        value,
+
+                        end.color[index],
+
+                        progress
+
+                    )
+
+                );
+
+            }
+
+        );
+
+
+        return {
+
+            color,
+
+            strength: lerp(
+
+                start.strength,
+
+                end.strength,
+
+                progress
+
+            ),
+
+            x: lerp(
+
+                start.x,
+
+                end.x,
+
+                progress
+
+            ),
+
+            y: lerp(
+
+                start.y,
+
+                end.y,
+
+                progress
+
+            ),
+
+            angle: lerp(
+
+                start.angle,
+
+                end.angle,
+
+                progress
+
+            )
+
+        };
+
+    }
+
+
+    // 光のレイヤーを更新
+
+    function updateDaylight() {
+
+        const hour = getCurrentHour();
+
+        const light = getLightState(hour);
+
+        const strength = Math.max(
+
+            0,
+
+            Math.min(
+
+                1,
+
+                light.strength * LIGHT_INTENSITY
+
+            )
+
+        );
+
+
+        daylightLayer.style.setProperty(
+
+            "--light-color",
+
+            light.color.join(", ")
+
+        );
+
+
+        daylightLayer.style.setProperty(
+
+            "--light-strength",
+
+            strength.toFixed(4)
+
+        );
+
+
+        daylightLayer.style.setProperty(
+
+            "--light-x",
+
+            light.x.toFixed(3) + "%"
+
+        );
+
+
+        daylightLayer.style.setProperty(
+
+            "--light-y",
+
+            light.y.toFixed(3) + "%"
+
+        );
+
+
+        daylightLayer.style.setProperty(
+
+            "--light-angle",
+
+            light.angle.toFixed(3) + "deg"
+
+        );
+
+    }
+
+
+    // ページを開いた瞬間の時刻を反映
+
+    updateDaylight();
+
+
+    // 開きっぱなしでも光が変化する
+
+    setInterval(updateDaylight, 1000);
+
+
+    // 別タブやスリープから戻った場合も更新
+
+    document.addEventListener("visibilitychange", () => {
+
+        if (!document.hidden) {
+
+            updateDaylight();
+
+        }
+
+    });
+
+
+    window.addEventListener("pageshow", updateDaylight);
+
 
     // ==========================================
     // Cloudflare Worker
@@ -559,25 +1119,41 @@
     function updateSoundButton() {
 
         const label = !soundEnabled
+
             ? "sound OFF"
+
             : audioError
+
                 ? "sound ERROR"
+
                 : autoplayBlocked
+
                     ? "sound START"
+
                     : "sound ON";
+
 
         document.getElementById("sound-label")
             .textContent = label;
 
+
         soundToggle.setAttribute(
+
             "aria-pressed",
+
             String(soundEnabled)
+
         );
 
+
         drawCrayonButton(
+
             "rawsound",
+
             label.toUpperCase(),
+
             true
+
         );
 
     }
@@ -588,24 +1164,32 @@
         if (!soundEnabled || videoPlaying) {
 
             bgm.pause();
+
             return;
 
         }
 
+
         if (playPending) return;
+
 
         if (!bgm.paused) {
 
             autoplayBlocked = false;
+
             updateSoundButton();
+
             return;
 
         }
 
+
         bgm.muted = false;
+
         playPending = true;
 
         let playPromise;
+
 
         try {
 
@@ -614,6 +1198,7 @@
         } catch (error) {
 
             playPending = false;
+
             autoplayBlocked = true;
 
             updateSoundButton();
@@ -624,18 +1209,22 @@
 
         }
 
+
         Promise.resolve(playPromise)
 
             .then(() => {
 
                 autoplayBlocked = false;
+
                 audioError = false;
+
 
                 if (!soundEnabled || videoPlaying) {
 
                     bgm.pause();
 
                 }
+
 
                 updateSoundButton();
 
@@ -655,6 +1244,7 @@
 
                 }
 
+
                 updateSoundButton();
 
             })
@@ -673,13 +1263,17 @@
     bgm.addEventListener("error", () => {
 
         audioError = true;
+
         playPending = false;
 
         updateSoundButton();
 
         console.error(
+
             "MP3 audio error:",
+
             bgm.error
+
         );
 
     });
@@ -689,12 +1283,15 @@
         .addEventListener("error", () => {
 
             audioError = true;
+
             playPending = false;
 
             updateSoundButton();
 
             console.error(
+
                 "bgm.mp3 could not be loaded."
+
             );
 
         });
@@ -707,11 +1304,14 @@
         if (!soundEnabled || videoPlaying) {
 
             bgm.pause();
+
             return;
 
         }
 
+
         autoplayBlocked = false;
+
         audioError = false;
 
         updateSoundButton();
@@ -726,7 +1326,9 @@
         if (audioError) {
 
             audioError = false;
+
             soundEnabled = true;
+
             playPending = false;
 
             bgm.load();
@@ -736,9 +1338,13 @@
             autoplayBlocked = false;
 
         } else if (
+
             soundEnabled &&
+
             bgm.paused &&
+
             !videoPlaying
+
         ) {
 
             soundEnabled = true;
@@ -748,6 +1354,7 @@
             soundEnabled = !soundEnabled;
 
         }
+
 
         syncBGM();
 
@@ -768,10 +1375,15 @@
 
         }
 
+
         if (
+
             soundEnabled &&
+
             !videoPlaying &&
+
             bgm.paused
+
         ) {
 
             syncBGM();
@@ -782,24 +1394,40 @@
 
 
     document.addEventListener(
+
         "touchend",
+
         unlockAudio,
+
         { passive: true }
+
     );
 
+
     document.addEventListener(
+
         "pointerup",
+
         unlockAudio
+
     );
 
+
     document.addEventListener(
+
         "click",
+
         unlockAudio
+
     );
 
+
     document.addEventListener(
+
         "keydown",
+
         unlockAudio
+
     );
 
 
@@ -846,19 +1474,28 @@
         player = new YT.Player("player", {
 
             height: "100%",
+
             width: "100%",
+
             videoId: "",
+
 
             playerVars: {
 
                 autoplay: 1,
+
                 controls: 1,
+
                 disablekb: 0,
+
                 modestbranding: 1,
+
                 rel: 0,
+
                 playsinline: 1
 
             },
+
 
             events: {
 
@@ -893,6 +1530,7 @@
         const msg =
             document.getElementById("error-msg");
 
+
         if (!isPlayerReady) {
 
             msg.textContent =
@@ -902,31 +1540,39 @@
 
         }
 
+
         btn.disabled = true;
 
         setSearchLabel("Searching...");
 
         msg.textContent = "";
 
+
         try {
 
             const url =
                 new URL(WORKER_URL + "/video");
 
+
             if (lastVideoId) {
 
                 url.searchParams.set(
+
                     "exclude",
+
                     lastVideoId
+
                 );
 
             }
+
 
             const response = await fetch(url, {
 
                 cache: "no-store"
 
             });
+
 
             if (response.status === 503) {
 
@@ -937,21 +1583,27 @@
 
             }
 
+
             if (!response.ok) {
 
                 throw new Error(
+
                     "Worker: " + response.status
+
                 );
 
             }
 
+
             const video = await response.json();
+
 
             if (!video.id) {
 
                 throw new Error("Invalid video");
 
             }
+
 
             videoPlaying = true;
 
@@ -961,25 +1613,33 @@
 
             lastVideoId = video.id;
 
+
             document.getElementById("video-title")
                 .textContent = video.title;
+
 
             document.getElementById("video-stats")
                 .textContent =
                 `収集時の再生回数: ${video.viewCount} 回`;
+
 
         } catch (error) {
 
             msg.textContent =
                 "記憶の取得に失敗しました。時間をおいて再度お試しください。";
 
+
             videoPlaying = [1, 3].includes(
+
                 player.getPlayerState()
+
             );
+
 
             syncBGM();
 
             console.error(error);
+
 
         } finally {
 
@@ -1007,6 +1667,7 @@
                 1013904223
 
             ) >>> 0;
+
 
             return seed / 4294967296;
 
@@ -1149,28 +1810,47 @@
     // ==========================================
 
     function wax(
+
         g,
+
         x,
+
         y,
+
         x2,
+
         y2,
+
         w,
+
         color,
+
         r,
+
         density = 12
+
     ) {
 
         const d = Math.hypot(
+
             x2 - x,
+
             y2 - y
+
         );
+
 
         const n = Math.max(
+
             1,
+
             Math.ceil(d * density)
+
         );
 
+
         g.fillStyle = color;
+
 
         for (let i = 0; i < n; i++) {
 
@@ -1180,11 +1860,13 @@
 
             g.globalAlpha = 0.1 + r() * 0.6;
 
+
             g.fillRect(
 
                 x + (x2 - x) * t + o,
 
                 y + (y2 - y) * t +
+
                 (r() - 0.5) * w,
 
                 0.4 + r() * 1.9,
@@ -1195,24 +1877,34 @@
 
         }
 
+
         g.globalAlpha = 1;
 
     }
 
 
     // ==========================================
-    // 白いクレヨンの文字を描画
+    // 白いクレヨン文字
     // ==========================================
 
     function drawLetterRow(
+
         g,
+
         W,
+
         str,
+
         top,
+
         h,
+
         r,
+
         thickness = 1,
+
         margin = 12
+
     ) {
 
         const step = Math.min(
@@ -1223,7 +1915,9 @@
 
         );
 
+
         let x = (W - step * str.length) / 2;
+
 
         for (const ch of str) {
 
@@ -1233,24 +1927,32 @@
 
                 Math.min(12, h * 0.25);
 
+
             const ww = step *
 
                 (0.57 + r() * 0.25);
+
 
             const hh = h *
 
                 (0.8 + r() * 0.35);
 
+
             const slant = (r() - 0.5) *
 
                 Math.min(13, step * 0.45);
 
+
             for (const p of glyph[ch] || []) {
 
                 for (
+
                     let j = 0;
+
                     j < p.length - 2;
+
                     j += 2
+
                 ) {
 
                     wax(
@@ -1258,11 +1960,13 @@
                         g,
 
                         x + p[j] * ww +
+
                         p[j + 1] * slant,
 
                         y + p[j + 1] * hh,
 
                         x + p[j + 2] * ww +
+
                         p[j + 3] * slant,
 
                         y + p[j + 3] * hh,
@@ -1278,6 +1982,7 @@
                 }
 
             }
+
 
             x += step;
 
@@ -1295,28 +2000,42 @@
         const c = document.getElementById(id);
 
         const W = c.clientWidth;
+
         const H = c.clientHeight;
+
 
         if (!W || !H) return;
 
+
         c.width = W * 2;
+
         c.height = H * 2;
+
 
         const g = c.getContext("2d");
 
         const r = rng(892);
 
+
         g.scale(2, 2);
+
 
         for (const [str, top, h] of rows) {
 
             drawLetterRow(
+
                 g,
+
                 W,
+
                 str,
+
                 top,
+
                 h,
+
                 r
+
             );
 
         }
@@ -1331,10 +2050,13 @@
     function drawRoughOval(g, W, H, r, small) {
 
         const cx = W / 2;
+
         const cy = H / 2;
 
         const rx = W / 2 - 10;
+
         const ry = H / 2 - 10;
+
 
         const points = [];
 
@@ -1345,11 +2067,10 @@
         const phase = r() * Math.PI * 2;
 
 
-        // 不規則な歪み
-
         for (let i = 0; i <= count; i++) {
 
             const t = i / count * Math.PI * 2;
+
 
             const distortion =
 
@@ -1359,11 +2080,13 @@
 
                 Math.cos(t * 5 - phase) * 0.025;
 
+
             const px =
 
                 Math.cos(t) * rx * distortion +
 
                 Math.sin(t * 9 + phase) * 1.5;
+
 
             const py =
 
@@ -1371,17 +2094,20 @@
 
                 Math.cos(t * 7) * 1.8;
 
+
             const x = cx +
 
                 px * Math.cos(rotation) -
 
                 py * Math.sin(rotation);
 
+
             const y = cy +
 
                 px * Math.sin(rotation) +
 
                 py * Math.cos(rotation);
+
 
             points.push([x, y]);
 
@@ -1396,26 +2122,33 @@
 
             const q = points[i + 1];
 
+
             const pressure =
 
                 0.6 +
 
                 Math.abs(
+
                     Math.sin(i * 0.11 + phase)
+
                 ) * 0.7;
+
 
             const width =
 
                 (small ? 3.5 : 5) * pressure;
+
 
             wax(
 
                 g,
 
                 p[0],
+
                 p[1],
 
                 q[0],
+
                 q[1],
 
                 width,
@@ -1439,18 +2172,22 @@
 
             const q = points[i + 1];
 
+
             const offset =
 
                 Math.sin(i * 0.2) * 2.5;
+
 
             wax(
 
                 g,
 
                 p[0] + offset,
+
                 p[1] - 2,
 
                 q[0] + offset,
+
                 q[1] - 2,
 
                 small ? 2 : 3,
@@ -1474,14 +2211,17 @@
 
             const q = points[i + 1];
 
+
             wax(
 
                 g,
 
                 p[0] - 2,
+
                 p[1] + 2,
 
                 q[0] - 2,
+
                 q[1] + 2,
 
                 small ? 2.5 : 3.5,
@@ -1500,7 +2240,7 @@
 
 
     // ==========================================
-    // クレヨンボタンの描画
+    // クレヨンボタン
     // ==========================================
 
     function drawCrayonButton(id, label, small = false) {
@@ -1508,22 +2248,30 @@
         const c = document.getElementById(id);
 
         const W = c.clientWidth;
+
         const H = c.clientHeight;
+
 
         if (!W || !H) return;
 
+
         c.width = W * 2;
+
         c.height = H * 2;
+
 
         const g = c.getContext("2d");
 
+
         g.scale(2, 2);
+
 
         const outlineRandom = rng(
 
             small ? 1942 : 562
 
         );
+
 
         const textRandom = rng(
 
@@ -1532,13 +2280,12 @@
         );
 
 
-        // クレヨンの囲い
-
         drawRoughOval(
 
             g,
 
             W,
+
             H,
 
             outlineRandom,
@@ -1548,11 +2295,10 @@
         );
 
 
-        // 囲いの中央に手描き文字
-
         const h = small ? 17 : 24;
 
         const top = (H - h) / 2;
+
 
         drawLetterRow(
 
@@ -1582,6 +2328,7 @@
         document.getElementById("search-label")
             .textContent = label;
 
+
         drawCrayonButton(
 
             "rawbutton",
@@ -1603,7 +2350,9 @@
 
         document.getElementById("crayon-canvas");
 
+
     const ctx = canvas.getContext("2d");
+
 
     let frames = [];
 
@@ -1614,8 +2363,6 @@
 
     function setup() {
 
-        // スマートフォンの負荷を抑える
-
         const scale = Math.min(
 
             1,
@@ -1623,6 +2370,7 @@
             1280 / Math.max(innerWidth, innerHeight)
 
         );
+
 
         const W = Math.max(
 
@@ -1632,6 +2380,7 @@
 
         );
 
+
         const H = Math.max(
 
             1,
@@ -1640,9 +2389,11 @@
 
         );
 
+
         canvas.width = W;
 
         canvas.height = H;
+
 
         const r = rng(721);
 
@@ -1652,11 +2403,17 @@
         const colors = [
 
             "#d94136",
+
             "#c8a32b",
+
             "#436db8",
+
             "#649447",
+
             "#ad527c",
+
             "#d87936",
+
             "#8266a9"
 
         ];
@@ -1676,13 +2433,16 @@
 
                 let a = r() * 6.28;
 
+
                 const pts = [];
+
 
                 const len =
 
                     (100 + r() * 280) *
 
                     Math.max(W, H) / 650;
+
 
                 for (let j = 0; j < 110; j++) {
 
@@ -1692,13 +2452,16 @@
 
                         Math.sin(j * 0.14 + i) * 0.07;
 
+
                     x += Math.cos(a) * len / 70;
 
                     y += Math.sin(a) * len / 70;
 
+
                     pts.push([x, y]);
 
                 }
+
 
                 return {
 
@@ -1715,7 +2478,7 @@
         );
 
 
-        // 5枚の手描きフレームを生成
+        // 5枚の手描きフレーム
 
         frames = Array.from(
 
@@ -1729,9 +2492,11 @@
 
                 b.height = H;
 
+
                 const q = b.getContext("2d");
 
                 const rr = rng(183 + f * 17);
+
 
                 for (const s of strokes) {
 
@@ -1749,22 +2514,27 @@
 
                         const v = s.pts[j + 1];
 
+
                         const dx =
 
                             Math.sin(j * 0.1 + f * 1.5) * 3;
 
+
                         const dy =
 
                             Math.cos(j * 0.13 + f) * 3;
+
 
                         wax(
 
                             q,
 
                             p[0] + dx,
+
                             p[1] + dy,
 
                             v[0] + dx,
+
                             v[1] + dy,
 
                             s.width,
@@ -1780,6 +2550,7 @@
                     }
 
                 }
+
 
                 return b;
 
@@ -1813,6 +2584,7 @@
 
         updateSoundButton();
 
+
         lastFrame = -1;
 
     }
@@ -1841,36 +2613,41 @@
 
 
     // ==========================================
-    // アニメーション再生
+    // クレヨンアニメーション再生
     // ==========================================
 
     function animate(t) {
 
-        // 毎秒8コマのコマ撮り風
-
         const f = Math.floor(t / 125) % 5;
+
 
         if (f !== lastFrame && frames[f]) {
 
             ctx.clearRect(
 
                 0,
+
                 0,
 
                 canvas.width,
+
                 canvas.height
 
             );
 
+
             ctx.drawImage(frames[f], 0, 0);
+
 
             lastFrame = f;
 
         }
 
+
         requestAnimationFrame(animate);
 
     }
+
 
     requestAnimationFrame(animate);
 
