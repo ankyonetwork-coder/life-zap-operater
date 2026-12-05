@@ -2,17 +2,12 @@
 <html lang="ja">
 
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>life zap operator</title>
 
 <style>
-
-/* =====================================
-   ページ全体
-===================================== */
 
 body {
     font-family: "ＭＳ Ｐゴシック", "MS PGothic", "Osaka", sans-serif;
@@ -38,24 +33,30 @@ body.intro-running {
     width: 100%;
     max-width: 600px;
     position: relative;
-    z-index: 2;
+    z-index: 3;
 }
 
+/* オープニング */
 
-/* =====================================
-   オープニング
-===================================== */
-
-#intro-canvas {
+#intro-canvas,
+#memory-canvas {
     position: fixed;
     inset: 0;
     width: 100%;
     height: 100%;
     pointer-events: none;
+}
+
+#memory-canvas {
+    z-index: 1;
+}
+
+#intro-canvas {
     z-index: 10000;
 }
 
-#intro-canvas.finished {
+#intro-canvas.finished,
+#memory-canvas.finished {
     display: none;
 }
 
@@ -78,10 +79,7 @@ body.intro-running {
     pointer-events: none;
 }
 
-
-/* =====================================
-   時間と連動する光
-===================================== */
+/* 時間帯によって変化する光 */
 
 #daylight-layer {
     position: fixed;
@@ -128,7 +126,6 @@ body.intro-running {
     );
 
     filter: blur(22px);
-
     animation: light-drift 32s ease-in-out infinite alternate;
 }
 
@@ -150,6 +147,7 @@ body.intro-running {
         opacity: 0.85;
         transform: scale(1);
     }
+
     to {
         opacity: 1;
         transform: scale(1.06);
@@ -161,6 +159,7 @@ body.intro-running {
         opacity: 0.65;
         transform: translate(-1%, -1%) rotate(-1deg);
     }
+
     to {
         opacity: 1;
         transform: translate(2%, 1%) rotate(1deg);
@@ -171,15 +170,13 @@ body.intro-running {
     from {
         opacity: 0.5;
     }
+
     to {
         opacity: 0.9;
     }
 }
 
-
-/* =====================================
-   メインタイトル
-===================================== */
+/* タイトル */
 
 .site-title {
     margin: 16px auto;
@@ -203,10 +200,7 @@ body.intro-running {
     white-space: nowrap;
 }
 
-
-/* =====================================
-   動画プレイヤー
-===================================== */
+/* 動画プレイヤー */
 
 .video-wrapper {
     position: relative;
@@ -243,10 +237,7 @@ body.intro-running {
     pointer-events: auto;
 }
 
-
-/* =====================================
-   クレヨンの動画プレイヤー
-===================================== */
+/* クレヨンプレイヤー */
 
 #video-placeholder {
     position: absolute;
@@ -291,10 +282,7 @@ body.intro-running {
     margin-bottom: 20px;
 }
 
-
-/* =====================================
-   クレヨンボタン
-===================================== */
+/* ボタン */
 
 button {
     appearance: none;
@@ -344,10 +332,7 @@ button:focus-visible {
     pointer-events: none;
 }
 
-
-/* =====================================
-   BGM操作ボタン
-===================================== */
+/* BGMボタン */
 
 #sound-toggle {
     position: fixed;
@@ -366,10 +351,26 @@ button:focus-visible {
     pointer-events: none;
 }
 
+/* OPスキップ */
 
-/* =====================================
-   折りたたみ式の説明文
-===================================== */
+#skip-intro {
+    position: fixed;
+    right: 20px;
+    top: 18px;
+    z-index: 10001;
+    color: #fff;
+    font-size: 11px;
+    letter-spacing: 2px;
+    opacity: 0.65;
+    padding: 10px;
+    display: none;
+}
+
+.intro-running #skip-intro {
+    display: block;
+}
+
+/* 説明文 */
 
 .description-panel {
     width: 100%;
@@ -440,6 +441,7 @@ button:focus-visible {
         opacity: 0;
         transform: translateY(-5px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -461,10 +463,7 @@ button:focus-visible {
     line-height: 1.8;
 }
 
-
-/* =====================================
-   フッター
-===================================== */
+/* フッター */
 
 .site-footer {
     width: 100%;
@@ -517,10 +516,7 @@ button:focus-visible {
     text-align: center;
 }
 
-
-/* =====================================
-   クレヨン背景
-===================================== */
+/* クレヨン背景 */
 
 #crayon-canvas {
     position: fixed;
@@ -529,14 +525,11 @@ button:focus-visible {
     width: 100vw;
     height: 100vh;
     pointer-events: none;
-    z-index: 1;
+    z-index: 2;
     opacity: 0.65;
 }
 
-
-/* =====================================
-   スマートフォン対応
-===================================== */
+/* スマートフォン */
 
 @media (max-width: 480px) {
 
@@ -575,7 +568,6 @@ button:focus-visible {
     #light-rays {
         filter: blur(15px);
     }
-
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -590,28 +582,18 @@ button:focus-visible {
     .page-content {
         transition: none;
     }
-
 }
 
 </style>
-
 </head>
 
 <body class="intro-running">
 
-
-<!-- 時間と連動する光 -->
-
 <div id="daylight-layer" aria-hidden="true">
-
     <div id="ambient-light"></div>
     <div id="light-rays"></div>
     <div id="light-haze"></div>
-
 </div>
-
-
-<!-- BGM -->
 
 <audio
     id="bgm"
@@ -625,9 +607,6 @@ button:focus-visible {
 
 </audio>
 
-
-<!-- BGM操作ボタン -->
-
 <button id="sound-toggle" type="button" aria-pressed="true">
 
     <span class="sr-only" id="sound-label">
@@ -638,21 +617,23 @@ button:focus-visible {
 
 </button>
 
+<button id="skip-intro" type="button">
+    SKIP OP
+</button>
 
-<!-- 通常のクレヨン背景 -->
+<!-- 走馬灯用キャンバス -->
+
+<canvas id="memory-canvas" aria-hidden="true"></canvas>
+
+<!-- クレヨン背景 -->
 
 <canvas id="crayon-canvas" aria-hidden="true"></canvas>
 
-
-<!-- オープニング用キャンバス -->
+<!-- タイトル集合用 -->
 
 <canvas id="intro-canvas" aria-hidden="true"></canvas>
 
-
 <div class="container">
-
-
-    <!-- メインタイトル -->
 
     <h1 class="site-title">
 
@@ -664,17 +645,11 @@ button:focus-visible {
 
     </h1>
 
-
     <div class="page-content" id="page-content" inert>
-
-
-        <!-- 動画プレイヤー -->
 
         <div class="video-wrapper" id="player-container">
 
             <div id="player"></div>
-
-            <!-- 再生前のクレヨンプレイヤー -->
 
             <button
                 id="video-placeholder"
@@ -682,17 +657,11 @@ button:focus-visible {
                 aria-label="記憶を再生する"
                 onclick="findRandomVideo()">
 
-                <canvas
-                    id="rawplayer"
-                    aria-hidden="true">
-                </canvas>
+                <canvas id="rawplayer" aria-hidden="true"></canvas>
 
             </button>
 
         </div>
-
-
-        <!-- 動画情報 -->
 
         <div class="info-panel">
 
@@ -708,9 +677,6 @@ button:focus-visible {
 
         </div>
 
-
-        <!-- next memories -->
-
         <button id="search-btn" onclick="findRandomVideo()">
 
             <span class="sr-only" id="search-label">
@@ -721,14 +687,11 @@ button:focus-visible {
 
         </button>
 
-
         <div
             id="error-msg"
+            role="status"
             style="color:#ff6b6b; margin-bottom:15px;">
         </div>
-
-
-        <!-- 折りたたみ式の説明文 -->
 
         <details class="description-panel">
 
@@ -778,9 +741,6 @@ button:focus-visible {
 
         </details>
 
-
-        <!-- フッター -->
-
         <footer class="site-footer">
 
             <div class="footer-group">
@@ -811,16 +771,26 @@ button:focus-visible {
 
 </div>
 
-
 <script>
 
 /* ==========================================
    基本設定
 ========================================== */
 
-const INTRO_DURATION = 7.0;
+const WORKER_URL =
+    "https://life-zap-operater.nachi-71000.workers.dev";
+
+const INTRO_DURATION = 11.0;
 
 const INTRO_FPS = 10;
+
+const MEMORY_COUNT = 40;
+
+const MEMORY_OPACITY = 0.65;
+
+const MEMORY_SIZE = 1.0;
+
+const MEMORY_TRAIL = 0.18;
 
 const DEBUG_HOUR = null;
 
@@ -872,7 +842,7 @@ function rng(seed) {
 
 
 /* ==========================================
-   現実の時間と連動する光
+   時間と連動する光
 ========================================== */
 
 const daylightLayer =
@@ -951,9 +921,7 @@ function getLightState(hour) {
             end = lightTimeline[i + 1];
 
             break;
-
         }
-
     }
 
     const p = clamp(
@@ -1034,16 +1002,437 @@ window.addEventListener("pageshow", updateDaylight);
 
 
 /* ==========================================
-   Cloudflare Worker
+   走馬灯の画像取得
 ========================================== */
 
-const WORKER_URL =
-    "https://life-zap-operater.nachi-71000.workers.dev";
+const memoryCanvas =
+    document.getElementById("memory-canvas");
+
+const memoryCtx =
+    memoryCanvas.getContext("2d");
+
+let memoryImages = [];
+
+let memoryController = null;
+
+let memoryScale = 1;
+
+let memoryWidth = 0;
+
+let memoryHeight = 0;
+
+let lastMemoryFrame = -1;
+
+async function loadOpeningMemories() {
+
+    if (REDUCED_MOTION || !introActive) return;
+
+    memoryController = new AbortController();
+
+    const timeout = setTimeout(() => {
+
+        memoryController?.abort();
+
+    }, 6000);
+
+    try {
+
+        const response = await fetch(
+
+            WORKER_URL +
+            "/memories?count=" +
+            MEMORY_COUNT,
+
+            {
+                cache: "no-store",
+                signal: memoryController.signal
+            }
+
+        );
+
+        if (!response.ok) return;
+
+        const data = await response.json();
+
+        if (!Array.isArray(data.memories)) return;
+
+        const memories = data.memories
+
+            .filter(memory =>
+                typeof memory.id === "string" &&
+                /^[a-zA-Z0-9_-]{11}$/.test(memory.id)
+            )
+
+            .slice(0, MEMORY_COUNT);
+
+        if (!introActive) return;
+
+        memories.forEach((memory, index) => {
+
+            const img = new Image();
+
+            img.decoding = "async";
+
+            img.referrerPolicy = "no-referrer";
+
+            const fragment = {
+
+                image: img,
+
+                id: memory.id,
+
+                ready: false,
+
+                x: 0.04 + Math.random() * 0.92,
+
+                y: 0.04 + Math.random() * 0.92,
+
+                size: 0.15 + Math.random() * 0.38,
+
+                rotation: (Math.random() - 0.5) * 0.48,
+
+                delay: 1.8 +
+                    index / Math.max(1, memories.length) * 5.0,
+
+                duration: 0.95 + Math.random() * 1.0,
+
+                opacity: 0.45 + Math.random() * 0.45,
+
+                driftX: (Math.random() - 0.5) * 0.15,
+
+                driftY: (Math.random() - 0.5) * 0.15,
+
+                phase: Math.random() * Math.PI * 2
+
+            };
+
+            memoryImages.push(fragment);
+
+            img.onload = () => {
+
+                if (!introActive) return;
+
+                if (
+                    img.naturalWidth < 120 ||
+                    img.naturalHeight < 60
+                ) return;
+
+                fragment.ready = true;
+
+                const currentTime = introStart === null
+                    ? 0
+                    : (performance.now() - introStart) / 1000;
+
+                if (currentTime > fragment.delay) {
+
+                    fragment.delay =
+                        currentTime + Math.random() * 0.4;
+
+                }
+
+            };
+
+            img.onerror = () => {
+
+                fragment.ready = false;
+
+            };
+
+            img.src =
+                "https://i.ytimg.com/vi/" +
+                memory.id +
+                "/mqdefault.jpg";
+
+        });
+
+    } catch (error) {
+
+        if (error.name !== "AbortError") {
+
+            console.warn(
+                "Opening memories could not be loaded.",
+                error
+            );
+
+        }
+
+    } finally {
+
+        clearTimeout(timeout);
+
+    }
+
+}
+
+
+/* ==========================================
+   走馬灯キャンバスの設定
+========================================== */
+
+function setupMemoryCanvas() {
+
+    memoryWidth = window.innerWidth;
+
+    memoryHeight = window.innerHeight;
+
+    memoryScale = Math.min(
+
+        window.devicePixelRatio || 1,
+
+        1.5,
+
+        1280 / Math.max(memoryWidth, memoryHeight)
+
+    );
+
+    memoryCanvas.width = Math.max(
+
+        1,
+
+        Math.round(memoryWidth * memoryScale)
+
+    );
+
+    memoryCanvas.height = Math.max(
+
+        1,
+
+        Math.round(memoryHeight * memoryScale)
+
+    );
+
+    memoryCtx.setTransform(
+
+        memoryScale, 0,
+
+        0, memoryScale,
+
+        0, 0
+
+    );
+
+    lastMemoryFrame = -1;
+
+}
+
+
+/* ==========================================
+   記憶の断片を描画
+========================================== */
+
+function drawMemoryFragment(
+    fragment,
+    time,
+    trailOffset = 0,
+    trailOpacity = 1
+) {
+
+    if (!fragment.ready) return;
+
+    const t = time - trailOffset;
+
+    const p =
+
+        (t - fragment.delay) /
+
+        fragment.duration;
+
+    if (p <= 0 || p >= 1) return;
+
+    // 瞬間的な点滅ではなく、
+    // 滑らかに出現して消えていく
+
+    const fadeIn = smooth(p / 0.3);
+
+    const fadeOut = smooth((1 - p) / 0.4);
+
+    const envelope = fadeIn * fadeOut;
+
+    const finalFade = 1 - smooth(
+
+        (time - 7.3) / 1.7
+
+    );
+
+    const alpha =
+
+        envelope *
+
+        fragment.opacity *
+
+        MEMORY_OPACITY *
+
+        finalFade *
+
+        trailOpacity;
+
+    if (alpha < 0.005) return;
+
+    const baseSize = Math.min(
+
+        memoryWidth,
+
+        memoryHeight * 1.5
+
+    );
+
+    const width =
+
+        baseSize *
+
+        fragment.size *
+
+        MEMORY_SIZE *
+
+        (0.82 + p * 0.28);
+
+    const height = width * 9 / 16;
+
+    const x =
+
+        fragment.x * memoryWidth +
+
+        fragment.driftX * memoryWidth * p;
+
+    const y =
+
+        fragment.y * memoryHeight +
+
+        fragment.driftY * memoryHeight * p;
+
+    const rotation =
+
+        fragment.rotation +
+
+        Math.sin(p * 2 + fragment.phase) * 0.045;
+
+    memoryCtx.save();
+
+    memoryCtx.translate(x, y);
+
+    memoryCtx.rotate(rotation);
+
+    memoryCtx.globalAlpha = alpha;
+
+    memoryCtx.drawImage(
+
+        fragment.image,
+
+        -width / 2,
+
+        -height / 2,
+
+        width,
+
+        height
+
+    );
+
+    memoryCtx.restore();
+
+}
+
+
+/* ==========================================
+   走馬灯の描画
+========================================== */
+
+function drawOpeningMemories(time) {
+
+    if (REDUCED_MOTION) return;
+
+    // 画像の動きは滑らかに描画する
+    // クレヨンのカタコトした動きとは分離
+
+    const frame = Math.floor(time * 24);
+
+    if (frame === lastMemoryFrame) return;
+
+    lastMemoryFrame = frame;
+
+    memoryCtx.setTransform(
+
+        memoryScale, 0,
+
+        0, memoryScale,
+
+        0, 0
+
+    );
+
+    memoryCtx.clearRect(
+
+        0, 0,
+
+        memoryWidth,
+
+        memoryHeight
+
+    );
+
+    if (time < 1.5 || time >= 9) return;
+
+    for (const fragment of memoryImages) {
+
+        if (!fragment.ready) continue;
+
+        // 少し前の位置に残像を描画
+
+        drawMemoryFragment(
+
+            fragment,
+
+            time,
+
+            0.24,
+
+            MEMORY_TRAIL * 0.5
+
+        );
+
+        drawMemoryFragment(
+
+            fragment,
+
+            time,
+
+            0.12,
+
+            MEMORY_TRAIL
+
+        );
+
+        // 現在の記憶
+
+        drawMemoryFragment(
+
+            fragment,
+
+            time,
+
+            0,
+
+            1
+
+        );
+
+    }
+
+}
+
+
+/* ==========================================
+   YouTubeプレイヤー
+========================================== */
 
 let lastVideoId = "";
+
 let player;
+
 let isPlayerReady = false;
+
 let videoLoaded = false;
+
 let isSearching = false;
 
 const playerContainer =
@@ -1057,29 +1446,42 @@ const videoPlaceholder =
    BGM
 ========================================== */
 
-const bgm = document.getElementById("bgm");
+const bgm =
+    document.getElementById("bgm");
 
 const soundToggle =
     document.getElementById("sound-toggle");
 
 let soundEnabled = true;
+
 let videoPlaying = false;
+
 let autoplayBlocked = false;
+
 let playPending = false;
+
 let audioError = false;
 
 bgm.volume = 0.5;
+
 bgm.loop = true;
+
 bgm.muted = false;
 
 function updateSoundButton() {
 
     const label = !soundEnabled
+
         ? "sound OFF"
+
         : audioError
+
             ? "sound ERROR"
+
             : autoplayBlocked
+
                 ? "sound START"
+
                 : "sound ON";
 
     document.getElementById("sound-label")
@@ -1091,9 +1493,13 @@ function updateSoundButton() {
     );
 
     drawCrayonButton(
+
         "rawsound",
+
         label.toUpperCase(),
+
         true
+
     );
 
 }
@@ -1103,6 +1509,7 @@ function syncBGM() {
     if (!soundEnabled || videoPlaying) {
 
         bgm.pause();
+
         return;
 
     }
@@ -1112,6 +1519,7 @@ function syncBGM() {
     if (!bgm.paused) {
 
         autoplayBlocked = false;
+
         updateSoundButton();
 
         return;
@@ -1119,6 +1527,7 @@ function syncBGM() {
     }
 
     bgm.muted = false;
+
     playPending = true;
 
     let playPromise;
@@ -1130,6 +1539,7 @@ function syncBGM() {
     } catch (error) {
 
         playPending = false;
+
         autoplayBlocked = true;
 
         updateSoundButton();
@@ -1145,10 +1555,13 @@ function syncBGM() {
         .then(() => {
 
             autoplayBlocked = false;
+
             audioError = false;
 
             if (!soundEnabled || videoPlaying) {
+
                 bgm.pause();
+
             }
 
             updateSoundButton();
@@ -1184,11 +1597,10 @@ function syncBGM() {
 bgm.addEventListener("error", () => {
 
     audioError = true;
+
     playPending = false;
 
     updateSoundButton();
-
-    console.error("MP3 audio error:", bgm.error);
 
 });
 
@@ -1196,11 +1608,10 @@ bgm.querySelector("source")
     .addEventListener("error", () => {
 
         audioError = true;
+
         playPending = false;
 
         updateSoundButton();
-
-        console.error("bgm.mp3 could not be loaded.");
 
     });
 
@@ -1215,6 +1626,7 @@ bgm.addEventListener("playing", () => {
     }
 
     autoplayBlocked = false;
+
     audioError = false;
 
     updateSoundButton();
@@ -1226,7 +1638,9 @@ soundToggle.addEventListener("click", () => {
     if (audioError) {
 
         audioError = false;
+
         soundEnabled = true;
+
         playPending = false;
 
         bgm.load();
@@ -1236,9 +1650,13 @@ soundToggle.addEventListener("click", () => {
         autoplayBlocked = false;
 
     } else if (
+
         soundEnabled &&
+
         bgm.paused &&
+
         !videoPlaying
+
     ) {
 
         soundEnabled = true;
@@ -1255,21 +1673,18 @@ soundToggle.addEventListener("click", () => {
 
 });
 
-
-/* ==========================================
-   スマートフォンの音声再生制限への対応
-========================================== */
-
 function unlockAudio(event) {
 
-    if (soundToggle.contains(event.target)) {
-        return;
-    }
+    if (soundToggle.contains(event.target)) return;
 
     if (
+
         soundEnabled &&
+
         !videoPlaying &&
+
         bgm.paused
+
     ) {
 
         syncBGM();
@@ -1279,9 +1694,13 @@ function unlockAudio(event) {
 }
 
 document.addEventListener(
+
     "touchend",
+
     unlockAudio,
+
     {passive:true}
+
 );
 
 document.addEventListener("pointerup", unlockAudio);
@@ -1325,6 +1744,17 @@ function handleVideoError() {
 
     syncBGM();
 
+    document.getElementById("error-msg").textContent =
+        "この記憶は再生できない場合があります。次の記憶をお試しください。";
+
+}
+
+function handleAutoplayBlocked() {
+
+    videoPlaying = false;
+
+    syncBGM();
+
 }
 
 function onYouTubeIframeAPIReady() {
@@ -1332,27 +1762,34 @@ function onYouTubeIframeAPIReady() {
     player = new YT.Player("player", {
 
         height: "100%",
+
         width: "100%",
+
         videoId: "",
 
         playerVars: {
 
             autoplay: 1,
+
             controls: 1,
+
             disablekb: 0,
+
             modestbranding: 1,
+
             rel: 0,
+
             playsinline: 1
 
         },
 
         events: {
 
-            onReady: () => {
+            onReady: event => {
 
                 isPlayerReady = true;
 
-                player.getIframe()
+                event.target.getIframe()
                     .setAttribute("tabindex", "-1");
 
             },
@@ -1361,7 +1798,7 @@ function onYouTubeIframeAPIReady() {
 
             onError: handleVideoError,
 
-            onAutoplayBlocked: handleVideoError
+            onAutoplayBlocked: handleAutoplayBlocked
 
         }
 
@@ -1405,13 +1842,20 @@ async function findRandomVideo() {
 
     try {
 
-        const url = new URL(WORKER_URL + "/video");
+        const url = new URL(
+
+            WORKER_URL + "/video"
+
+        );
 
         if (lastVideoId) {
 
             url.searchParams.set(
+
                 "exclude",
+
                 lastVideoId
+
             );
 
         }
@@ -1434,7 +1878,9 @@ async function findRandomVideo() {
         if (!response.ok) {
 
             throw new Error(
+
                 "Worker: " + response.status
+
             );
 
         }
@@ -1451,12 +1897,9 @@ async function findRandomVideo() {
 
         bgm.pause();
 
-        player.loadVideoById(video.id);
-
         lastVideoId = video.id;
 
-        // クレヨンプレイヤーから
-        // 通常のYouTubeプレイヤーに切り替える
+        player.loadVideoById(video.id);
 
         videoLoaded = true;
 
@@ -1478,7 +1921,9 @@ async function findRandomVideo() {
             "記憶の取得に失敗しました。時間をおいて再度お試しください。";
 
         videoPlaying = [1, 3].includes(
+
             player.getPlayerState()
+
         );
 
         syncBGM();
@@ -1630,7 +2075,7 @@ const glyph = {
 
 
 /* ==========================================
-   クレヨンの粒子描画
+   クレヨン粒子の描画
 ========================================== */
 
 function wax(
@@ -1646,13 +2091,19 @@ function wax(
 ) {
 
     const d = Math.hypot(
+
         x2 - x,
+
         y2 - y
+
     );
 
     const n = Math.max(
+
         1,
+
         Math.ceil(d * density)
+
     );
 
     g.fillStyle = color;
@@ -1686,7 +2137,7 @@ function wax(
 
 
 /* ==========================================
-   手描き文字の生成
+   手描き文字生成
 ========================================== */
 
 function createLetterRow(
@@ -1700,8 +2151,11 @@ function createLetterRow(
 ) {
 
     const step = Math.min(
+
         h * 0.75,
+
         (W - margin) / str.length
+
     );
 
     let x = (W - step * str.length) / 2;
@@ -1711,16 +2165,21 @@ function createLetterRow(
     for (const ch of str) {
 
         const y = top +
+
             (r() - 0.5) *
+
             Math.min(12, h * 0.25);
 
         const ww = step *
+
             (0.57 + r() * 0.25);
 
         const hh = h *
+
             (0.8 + r() * 0.35);
 
         const slant = (r() - 0.5) *
+
             Math.min(13, step * 0.45);
 
         const segments = [];
@@ -1728,9 +2187,13 @@ function createLetterRow(
         for (const p of glyph[ch] || []) {
 
             for (
+
                 let j = 0;
+
                 j < p.length - 2;
+
                 j += 2
+
             ) {
 
                 segments.push({
@@ -1758,8 +2221,11 @@ function createLetterRow(
         letters.push({
 
             ch,
+
             x,
+
             y,
+
             segments
 
         });
@@ -1781,9 +2247,11 @@ function drawLetter(g, letter) {
             g,
 
             s.x1,
+
             s.y1,
 
             s.x2,
+
             s.y2,
 
             s.width,
@@ -1812,11 +2280,17 @@ function drawLetterRow(
     const letters = createLetterRow(
 
         W,
+
         str,
+
         top,
+
         h,
+
         r,
+
         thickness,
+
         margin
 
     );
@@ -1837,7 +2311,7 @@ function drawLetterRow(
 
 
 /* ==========================================
-   メインタイトル
+   タイトル文字
 ========================================== */
 
 let titleLetters = [];
@@ -1847,11 +2321,13 @@ function lettering(id, rows) {
     const c = document.getElementById(id);
 
     const W = c.clientWidth;
+
     const H = c.clientHeight;
 
     if (!W || !H) return;
 
     c.width = W * 2;
+
     c.height = H * 2;
 
     const g = c.getContext("2d");
@@ -1867,9 +2343,13 @@ function lettering(id, rows) {
         const letters = createLetterRow(
 
             W,
+
             str,
+
             top,
+
             h,
+
             r
 
         );
@@ -1894,15 +2374,17 @@ function lettering(id, rows) {
 
 
 /* ==========================================
-   クレヨンの楕円形
+   雑なクレヨンの楕円
 ========================================== */
 
 function drawRoughOval(g, W, H, r, small) {
 
     const cx = W / 2;
+
     const cy = H / 2;
 
     const rx = W / 2 - 10;
+
     const ry = H / 2 - 10;
 
     const points = [];
@@ -1918,26 +2400,39 @@ function drawRoughOval(g, W, H, r, small) {
         const t = i / count * Math.PI * 2;
 
         const distortion =
+
             1 +
+
             Math.sin(t * 3 + phase) * 0.045 +
+
             Math.cos(t * 5 - phase) * 0.025;
 
         const px =
+
             Math.cos(t) * rx * distortion +
+
             Math.sin(t * 9 + phase) * 1.5;
 
         const py =
+
             Math.sin(t) * ry * distortion +
+
             Math.cos(t * 7) * 1.8;
 
         const x =
+
             cx +
+
             px * Math.cos(rotation) -
+
             py * Math.sin(rotation);
 
         const y =
+
             cy +
+
             px * Math.sin(rotation) +
+
             py * Math.cos(rotation);
 
         points.push([x, y]);
@@ -1947,15 +2442,21 @@ function drawRoughOval(g, W, H, r, small) {
     for (let i = 0; i < points.length - 1; i++) {
 
         const p = points[i];
+
         const q = points[i + 1];
 
         const pressure =
+
             0.6 +
+
             Math.abs(
+
                 Math.sin(i * 0.11 + phase)
+
             ) * 0.7;
 
         const width =
+
             (small ? 3.5 : 5) * pressure;
 
         wax(
@@ -1963,6 +2464,7 @@ function drawRoughOval(g, W, H, r, small) {
             g,
 
             p[0], p[1],
+
             q[0], q[1],
 
             width,
@@ -1980,9 +2482,11 @@ function drawRoughOval(g, W, H, r, small) {
     for (let i = 8; i < 43; i++) {
 
         const p = points[i];
+
         const q = points[i + 1];
 
         const offset =
+
             Math.sin(i * 0.2) * 2.5;
 
         wax(
@@ -1990,9 +2494,11 @@ function drawRoughOval(g, W, H, r, small) {
             g,
 
             p[0] + offset,
+
             p[1] - 2,
 
             q[0] + offset,
+
             q[1] - 2,
 
             small ? 2 : 3,
@@ -2010,6 +2516,7 @@ function drawRoughOval(g, W, H, r, small) {
     for (let i = 0; i < 12; i++) {
 
         const p = points[i];
+
         const q = points[i + 1];
 
         wax(
@@ -2017,9 +2524,11 @@ function drawRoughOval(g, W, H, r, small) {
             g,
 
             p[0] - 2,
+
             p[1] + 2,
 
             q[0] - 2,
+
             q[1] + 2,
 
             small ? 2.5 : 3.5,
@@ -2046,11 +2555,13 @@ function drawCrayonButton(id, label, small = false) {
     const c = document.getElementById(id);
 
     const W = c.clientWidth;
+
     const H = c.clientHeight;
 
     if (!W || !H) return;
 
     c.width = W * 2;
+
     c.height = H * 2;
 
     const g = c.getContext("2d");
@@ -2058,11 +2569,15 @@ function drawCrayonButton(id, label, small = false) {
     g.scale(2, 2);
 
     const outlineRandom = rng(
+
         small ? 1942 : 562
+
     );
 
     const textRandom = rng(
+
         small ? 1092 : 892
+
     );
 
     drawRoughOval(
@@ -2070,6 +2585,7 @@ function drawCrayonButton(id, label, small = false) {
         g,
 
         W,
+
         H,
 
         outlineRandom,
@@ -2123,11 +2639,7 @@ function setSearchLabel(label) {
 
 
 /* ==========================================
-   クレヨン動画プレイヤーの描画
-
-   黒い塗りつぶし
-   不規則な白い四角形
-   雑に描かれた再生マーク
+   クレヨン動画プレイヤー
 ========================================== */
 
 const rawPlayer =
@@ -2142,11 +2654,6 @@ let playerDrawingProgress = 0;
 
 let lastPlayerDrawingStep = -1;
 
-
-/* ==========================================
-   描画命令の生成
-========================================== */
-
 function createPlayerDrawing() {
 
     const W = rawPlayer.clientWidth;
@@ -2156,8 +2663,11 @@ function createPlayerDrawing() {
     if (!W || !H) return;
 
     const ratio = Math.min(
+
         window.devicePixelRatio || 1,
+
         2
+
     );
 
     rawPlayer.width = Math.round(W * ratio);
@@ -2202,10 +2712,7 @@ function createPlayerDrawing() {
 
     ];
 
-
-    // ======================================
-    // 黒いクレヨンの乱雑な塗りつぶし
-    // ======================================
+    // 黒いクレヨンの塗りつぶし
 
     const fillCount = 240;
 
@@ -2263,8 +2770,7 @@ function createPlayerDrawing() {
 
     }
 
-
-    // 部分的に塗り直した短い線
+    // 塗り直し跡
 
     for (let i = 0; i < 65; i++) {
 
@@ -2294,10 +2800,7 @@ function createPlayerDrawing() {
 
     }
 
-
-    // ======================================
-    // 白い四角形の外枠
-    // ======================================
+    // 白い外枠
 
     for (let k = 0; k < 4; k++) {
 
@@ -2356,9 +2859,6 @@ function createPlayerDrawing() {
 
     }
 
-
-    // 枠の一部分を描き直した跡
-
     const extraLines = [
 
         [5, 15, W * 0.34, 10],
@@ -2393,10 +2893,7 @@ function createPlayerDrawing() {
 
     }
 
-
-    // ======================================
     // 雑な再生マーク
-    // ======================================
 
     const cx = W / 2;
 
@@ -2458,9 +2955,6 @@ function createPlayerDrawing() {
 
     }
 
-
-    // 再生マークの描き直し跡
-
     const extraTriangleLines = [
 
         [-30, -29, -26, 21],
@@ -2495,8 +2989,7 @@ function createPlayerDrawing() {
 
     }
 
-
-    // 三角形の内側を雑に塗り込む
+    // 三角形の内側の塗り込み
 
     for (let i = 0; i < 22; i++) {
 
@@ -2550,7 +3043,13 @@ function createPlayerDrawing() {
 
         outlineStrokes,
 
-        playStrokes
+        playStrokes,
+
+        fillDrawn: 0,
+
+        outlineDrawn: 0,
+
+        playDrawn: 0
 
     };
 
@@ -2560,7 +3059,7 @@ function createPlayerDrawing() {
 
 
 /* ==========================================
-   クレヨンプレイヤーの段階的な描画
+   プレイヤーの段階的な描画
 ========================================== */
 
 function drawPlayerStroke(g, stroke) {
@@ -2595,13 +3094,17 @@ function drawCrayonPlayer(progress = 1) {
 
     progress = clamp(progress);
 
+    const previousProgress = playerDrawingProgress;
+
     playerDrawingProgress = progress;
 
-    const step = Math.floor(progress * 24);
+    const step = Math.floor(progress * 30);
 
     if (step === lastPlayerDrawingStep) return;
 
     lastPlayerDrawingStep = step;
+
+    const drawing = playerDrawing;
 
     const {
 
@@ -2619,7 +3122,7 @@ function drawCrayonPlayer(progress = 1) {
 
         playStrokes
 
-    } = playerDrawing;
+    } = drawing;
 
     const g = rawPlayerCtx;
 
@@ -2633,14 +3136,19 @@ function drawCrayonPlayer(progress = 1) {
 
     );
 
-    g.clearRect(0, 0, W, H);
+    if (progress < previousProgress) {
 
+        g.clearRect(0, 0, W, H);
 
-    // ======================================
-    // 黒いクレヨンの塗りつぶし
-    // ======================================
+        drawing.fillDrawn = 0;
 
-    const fillProgress = clamp(progress / 0.72);
+        drawing.outlineDrawn = 0;
+
+        drawing.playDrawn = 0;
+
+    }
+
+    const fillProgress = clamp(progress / 0.65);
 
     const fillLimit = Math.floor(
 
@@ -2664,22 +3172,27 @@ function drawCrayonPlayer(progress = 1) {
 
     g.clip();
 
-    for (let i = 0; i < fillLimit; i++) {
+    for (
+
+        let i = drawing.fillDrawn;
+
+        i < fillLimit;
+
+        i++
+
+    ) {
 
         drawPlayerStroke(g, fillStrokes[i]);
 
     }
 
+    drawing.fillDrawn = fillLimit;
+
     g.restore();
-
-
-    // ======================================
-    // 白い外枠を描く
-    // ======================================
 
     const outlineProgress = clamp(
 
-        (progress - 0.12) / 0.68
+        (progress - 0.65) / 0.18
 
     );
 
@@ -2689,46 +3202,62 @@ function drawCrayonPlayer(progress = 1) {
 
     );
 
-    for (let i = 0; i < outlineLimit; i++) {
+    for (
+
+        let i = drawing.outlineDrawn;
+
+        i < outlineLimit;
+
+        i++
+
+    ) {
 
         drawPlayerStroke(g, outlineStrokes[i]);
 
     }
 
-
-    // ======================================
-    // 最後に再生マークを描く
-    // ======================================
+    drawing.outlineDrawn = outlineLimit;
 
     const playProgress = clamp(
 
-        (progress - 0.72) / 0.28
+        (progress - 0.83) / 0.17
 
     );
 
-    const playLimit = Math.floor(
+    const playLimit = progress >= 1
 
-        playStrokes.length * playProgress
+        ? playStrokes.length
 
-    );
+        : Math.floor(playStrokes.length * playProgress);
 
-    for (let i = 0; i < playLimit; i++) {
+    for (
+
+        let i = drawing.playDrawn;
+
+        i < playLimit;
+
+        i++
+
+    ) {
 
         drawPlayerStroke(g, playStrokes[i]);
 
     }
 
+    drawing.playDrawn = playLimit;
+
 }
 
 
 /* ==========================================
-   クレヨン背景とオープニング
+   クレヨン背景
 ========================================== */
 
 const canvas =
     document.getElementById("crayon-canvas");
 
-const ctx = canvas.getContext("2d");
+const ctx =
+    canvas.getContext("2d");
 
 const introCanvas =
     document.getElementById("intro-canvas");
@@ -2753,11 +3282,6 @@ let lastFrame = -1;
 
 let lastIntroFrame = -1;
 
-
-/* ==========================================
-   クレヨンの色
-========================================== */
-
 const colors = [
 
     "#d94136",
@@ -2778,7 +3302,7 @@ const colors = [
 
 
 /* ==========================================
-   通常時のクレヨンの形状を生成
+   通常時のうねうね
 ========================================== */
 
 function createStrokes(W, H) {
@@ -2839,7 +3363,7 @@ function createStrokes(W, H) {
 
 
 /* ==========================================
-   芋虫のような動きの設定
+   芋虫のような動き
 ========================================== */
 
 function createWorms(W, H) {
@@ -2892,9 +3416,9 @@ function createWorms(W, H) {
 
             sy,
 
-            delay: r() * 1.3,
+            delay: r() * 1.6,
 
-            duration: 3.2 + r() * 1.2,
+            duration: 4.5 + r() * 1.5,
 
             phase: r() * Math.PI * 2,
 
@@ -2914,11 +3438,6 @@ function createWorms(W, H) {
     });
 
 }
-
-
-/* ==========================================
-   芋虫の各部分の位置を計算
-========================================== */
 
 function wormPoint(worm, j, time, frame) {
 
@@ -3012,7 +3531,7 @@ function wormPoint(worm, j, time, frame) {
 
         envelope;
 
-    const x =
+    return [
 
         lerp(worm.sx, target[0], p) -
 
@@ -3020,9 +3539,7 @@ function wormPoint(worm, j, time, frame) {
 
         dx / length * stretch +
 
-        Math.sin(j * 0.1 + frame * 1.5) * 3;
-
-    const y =
+        Math.sin(j * 0.1 + frame * 1.5) * 3,
 
         lerp(worm.sy, target[1], p) +
 
@@ -3030,16 +3547,11 @@ function wormPoint(worm, j, time, frame) {
 
         dy / length * stretch +
 
-        Math.cos(j * 0.13 + frame) * 3;
+        Math.cos(j * 0.13 + frame) * 3
 
-    return [x, y];
+    ];
 
 }
-
-
-/* ==========================================
-   芋虫のように這ってくるクレヨン
-========================================== */
 
 function drawCrawlingWorms(time, frame) {
 
@@ -3057,11 +3569,7 @@ function drawCrawlingWorms(time, frame) {
 
     for (const worm of worms) {
 
-        if (time < worm.delay) {
-
-            continue;
-
-        }
+        if (time < worm.delay) continue;
 
         const r = rng(
 
@@ -3105,36 +3613,18 @@ function drawCrawlingWorms(time, frame) {
 
             const outside =
 
-                (
-
-                    a[0] < -30 &&
-
-                    b[0] < -30
-
-                ) ||
+                (a[0] < -30 && b[0] < -30) ||
 
                 (
-
                     a[0] > canvas.width + 30 &&
-
                     b[0] > canvas.width + 30
-
                 ) ||
 
-                (
-
-                    a[1] < -30 &&
-
-                    b[1] < -30
-
-                ) ||
+                (a[1] < -30 && b[1] < -30) ||
 
                 (
-
                     a[1] > canvas.height + 30 &&
-
                     b[1] > canvas.height + 30
-
                 );
 
             if (!outside) {
@@ -3181,7 +3671,6 @@ function createBackgroundFrames(W, H) {
         (_, f) => {
 
             const b =
-
                 document.createElement("canvas");
 
             b.width = W;
@@ -3252,7 +3741,7 @@ function createBackgroundFrames(W, H) {
 
 
 /* ==========================================
-   タイトル文字の出発位置
+   タイトル文字の集合
 ========================================== */
 
 function createIntroLetters() {
@@ -3263,7 +3752,7 @@ function createIntroLetters() {
 
     const H = window.innerHeight;
 
-    return titleLetters.map((letter) => {
+    return titleLetters.map(letter => {
 
         const angle = r() * Math.PI * 2;
 
@@ -3283,9 +3772,9 @@ function createIntroLetters() {
 
             rotation: (r() - 0.5) * 8,
 
-            delay: 2.1 + r() * 1.6,
+            delay: 6.0 + r() * 1.1,
 
-            duration: 1.65 + r() * 0.45,
+            duration: 1.35 + r() * 0.45,
 
             phase: r() * Math.PI * 2,
 
@@ -3296,11 +3785,6 @@ function createIntroLetters() {
     });
 
 }
-
-
-/* ==========================================
-   タイトルの集合アニメーション
-========================================== */
 
 function drawIntroLetters(time) {
 
@@ -3336,11 +3820,7 @@ function drawIntroLetters(time) {
 
     for (const letter of introLetters) {
 
-        if (time < letter.delay) {
-
-            continue;
-
-        }
+        if (time < letter.delay) continue;
 
         const raw = clamp(
 
@@ -3457,6 +3937,12 @@ function finishIntro() {
 
     pageContent.removeAttribute("inert");
 
+    introCanvas.classList.add("finished");
+
+    memoryCanvas.classList.add("finished");
+
+    memoryController?.abort();
+
     introCtx.setTransform(1, 0, 0, 1, 0, 0);
 
     introCtx.clearRect(
@@ -3471,6 +3957,32 @@ function finishIntro() {
 
     );
 
+    memoryCtx.setTransform(1, 0, 0, 1, 0, 0);
+
+    memoryCtx.clearRect(
+
+        0,
+
+        0,
+
+        memoryCanvas.width,
+
+        memoryCanvas.height
+
+    );
+
+    // 画像のメモリを解放
+
+    for (const fragment of memoryImages) {
+
+        fragment.image.onload = null;
+
+        fragment.image.onerror = null;
+
+    }
+
+    memoryImages = [];
+
     daylightLayer.style.opacity = "1";
 
     drawCrayonPlayer(1);
@@ -3479,9 +3991,18 @@ function finishIntro() {
 
 }
 
+document.getElementById("skip-intro")
+    .addEventListener("click", () => {
+
+        finishIntro();
+
+        syncBGM();
+
+    });
+
 
 /* ==========================================
-   初期描画・画面サイズへの対応
+   初期描画
 ========================================== */
 
 function setup() {
@@ -3532,14 +4053,17 @@ function setup() {
 
         Math.round(innerHeight * ratio);
 
+    if (introActive) {
+
+        setupMemoryCanvas();
+
+    }
+
     strokes = createStrokes(W, H);
 
     worms = createWorms(W, H);
 
     frames = createBackgroundFrames(W, H);
-
-
-    // メインタイトル
 
     lettering("rawtitle", [
 
@@ -3551,9 +4075,6 @@ function setup() {
 
     introLetters = createIntroLetters();
 
-
-    // NEXT MEMORIES
-
     setSearchLabel(
 
         document.getElementById("search-label")
@@ -3562,13 +4083,7 @@ function setup() {
 
     );
 
-
-    // BGMボタン
-
     updateSoundButton();
-
-
-    // クレヨン動画プレイヤー
 
     if (!videoLoaded) {
 
@@ -3594,7 +4109,7 @@ function setup() {
 
 
 /* ==========================================
-   オープニングアニメーションの進行
+   11秒間のオープニング
 ========================================== */
 
 function animateIntro(now) {
@@ -3625,8 +4140,7 @@ function animateIntro(now) {
 
         Math.floor(time * 8) % 5;
 
-
-    // 光が徐々に差し込む
+    // 光が差し込む
 
     daylightLayer.style.opacity = String(
 
@@ -3634,13 +4148,15 @@ function animateIntro(now) {
 
     );
 
+    // 走馬灯
+
+    drawOpeningMemories(time);
 
     if (frameNumber !== lastIntroFrame) {
 
+        // 芋虫のようにうねうねが集合
 
-        // 芋虫のようなクレヨンの集合
-
-        if (time < 6.1) {
+        if (time < 8.5) {
 
             drawCrawlingWorms(
 
@@ -3680,8 +4196,7 @@ function animateIntro(now) {
 
         }
 
-
-        // タイトル文字の集合
+        // タイトルがカタコトと集合
 
         if (!pageRevealed) {
 
@@ -3689,13 +4204,11 @@ function animateIntro(now) {
 
         }
 
-
-        // クレヨンの動画プレイヤーを
-        // 徐々に描き始める
+        // クレヨンでプレイヤーを描く
 
         const playerProgress = clamp(
 
-            (steppedTime - 5.8) / 1.2
+            (steppedTime - 9.0) / 2.0
 
         );
 
@@ -3705,17 +4218,15 @@ function animateIntro(now) {
 
     }
 
+    // 記憶が消え、通常ページへ移行
 
-    // 5.8秒から通常ページを表示
-
-    if (time >= 5.8 && !pageRevealed) {
+    if (time >= 9 && !pageRevealed) {
 
         revealPage();
 
+        memoryCanvas.classList.add("finished");
+
     }
-
-
-    // 7秒でオープニング終了
 
     if (time >= INTRO_DURATION) {
 
@@ -3727,7 +4238,7 @@ function animateIntro(now) {
 
 
 /* ==========================================
-   通常のクレヨンアニメーション
+   通常時のうねうね
 ========================================== */
 
 function animateNormal(now) {
@@ -3770,7 +4281,7 @@ function animateNormal(now) {
 
 
 /* ==========================================
-   メインアニメーションループ
+   メインアニメーション
 ========================================== */
 
 function animate(now) {
@@ -3794,6 +4305,10 @@ function animate(now) {
    起動
 ========================================== */
 
+// OPの裏側で画像を読み込む
+
+loadOpeningMemories();
+
 setup();
 
 if (REDUCED_MOTION) {
@@ -3808,7 +4323,7 @@ requestAnimationFrame(animate);
 
 
 /* ==========================================
-   ウィンドウサイズ変更
+   画面サイズ変更
 ========================================== */
 
 window.addEventListener("resize", () => {
