@@ -2,535 +2,560 @@
 <html lang="ja">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>life zap operator</title>
-
-    <style>
-
-        /* =====================================
-           ページ全体
-        ===================================== */
-
-        body {
-            font-family: "ＭＳ Ｐゴシック", "MS PGothic", "Osaka", sans-serif;
-            background-color: #1a1a1a;
-            color: #fff;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            margin: 0;
-            padding: 40px 20px 20px 20px;
-            text-align: center;
-            overflow-x: hidden;
-            position: relative;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 600px;
-            position: relative;
-            z-index: 2;
-        }
-
-
-        /* =====================================
-           時間と連動する光
-        ===================================== */
-
-        #daylight-layer {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            pointer-events: none;
-            z-index: 0;
-
-            --light-color: 90, 125, 205;
-            --light-strength: 0.36;
-            --light-x: 85%;
-            --light-y: 0%;
-            --light-angle: 235deg;
-        }
-
-        #ambient-light {
-            position: absolute;
-            inset: -10%;
-
-            background:
-                radial-gradient(
-                    ellipse at var(--light-x) var(--light-y),
-                    rgba(var(--light-color), var(--light-strength)) 0%,
-                    rgba(var(--light-color), calc(var(--light-strength) * 0.55)) 23%,
-                    rgba(var(--light-color), calc(var(--light-strength) * 0.16)) 48%,
-                    transparent 75%
-                );
-
-            animation: ambient-breath 24s ease-in-out infinite alternate;
-        }
-
-        #light-rays {
-            position: absolute;
-            inset: -15%;
-
-            background:
-                linear-gradient(
-                    var(--light-angle),
-                    transparent 10%,
-                    rgba(var(--light-color), calc(var(--light-strength) * 0.04)) 20%,
-                    rgba(var(--light-color), calc(var(--light-strength) * 0.28)) 31%,
-                    rgba(var(--light-color), calc(var(--light-strength) * 0.12)) 43%,
-                    transparent 65%
-                );
-
-            filter: blur(22px);
-
-            animation: light-drift 32s ease-in-out infinite alternate;
-        }
-
-        #light-haze {
-            position: absolute;
-            inset: 0;
-
-            background:
-                radial-gradient(
-                    ellipse at var(--light-x) 25%,
-                    rgba(var(--light-color), calc(var(--light-strength) * 0.15)),
-                    transparent 65%
-                );
-
-            animation: haze-breath 18s ease-in-out infinite alternate;
-        }
-
-        @keyframes ambient-breath {
-            from {
-                opacity: 0.85;
-                transform: scale(1);
-            }
-
-            to {
-                opacity: 1;
-                transform: scale(1.06);
-            }
-        }
-
-        @keyframes light-drift {
-            from {
-                opacity: 0.65;
-                transform: translate(-1%, -1%) rotate(-1deg);
-            }
-
-            to {
-                opacity: 1;
-                transform: translate(2%, 1%) rotate(1deg);
-            }
-        }
-
-        @keyframes haze-breath {
-            from {
-                opacity: 0.5;
-            }
-
-            to {
-                opacity: 0.9;
-            }
-        }
-
-
-        /* =====================================
-           メインタイトル
-        ===================================== */
-
-        .site-title {
-            margin: 16px auto;
-        }
-
-        .site-title canvas {
-            width: 100%;
-            max-width: 470px;
-            height: 115px;
-            display: block;
-            margin: auto;
-        }
-
-        .sr-only {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            padding: 0;
-            overflow: hidden;
-            clip-path: inset(50%);
-            white-space: nowrap;
-        }
-
-
-        /* =====================================
-           動画プレイヤー
-        ===================================== */
-
-        .video-wrapper {
-            position: relative;
-            width: 100%;
-            padding-bottom: 56.25%;
-            background: #000;
-            margin: 20px 0;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-        }
-
-        .video-wrapper iframe,
-        .video-wrapper #player {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-        }
-
-        .info-panel {
-            margin-bottom: 20px;
-        }
-
-
-        /* =====================================
-           クレヨンボタン
-        ===================================== */
-
-        button {
-            appearance: none;
-            -webkit-appearance: none;
-            background: transparent;
-            border: none;
-            border-radius: 0;
-            color: #fff;
-            padding: 0;
-            cursor: pointer;
-            box-shadow: none;
-            text-shadow: none;
-            transition: opacity 0.1s, transform 0.1s;
-            margin-bottom: 20px;
-            -webkit-tap-highlight-color: transparent;
-            touch-action: manipulation;
-        }
-
-        button:hover {
-            opacity: 0.75;
-        }
-
-        button:active {
-            transform: scale(0.96) rotate(-1deg);
-        }
-
-        button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        button:focus-visible {
-            outline: 1px dashed white;
-            outline-offset: 4px;
-        }
-
-        #search-btn {
-            position: relative;
-            padding: 0;
-        }
-
-        #search-btn canvas {
-            display: block;
-            width: 270px;
-            max-width: 80vw;
-            height: 85px;
-            pointer-events: none;
-        }
-
-
-        /* =====================================
-           BGM操作ボタン
-        ===================================== */
-
-        #sound-toggle {
-            position: fixed;
-            bottom: 15px;
-            right: 15px;
-            z-index: 9999;
-            margin: 0;
-            padding: 0;
-        }
-
-        #sound-toggle canvas {
-            display: block;
-            width: 155px;
-            height: 60px;
-            pointer-events: none;
-        }
-
-
-        /* =====================================
-           折りたたみ式の説明文
-        ===================================== */
-
-        .description-panel {
-            width: 100%;
-            margin-top: 20px;
-            text-align: left;
-            line-height: 1.8;
-            color: #fff;
-            font-size: 0.95rem;
-            font-weight: normal;
-        }
-
-        .concept-heading {
-            display: block;
-            list-style: none;
-            cursor: pointer;
-            font-size: 1rem;
-            font-weight: normal;
-            color: #fff;
-            text-align: center;
-            line-height: 1.8;
-            letter-spacing: 1px;
-            margin: 0;
-            padding: 10px 0;
-            -webkit-tap-highlight-color: transparent;
-            transition: opacity 0.2s;
-        }
-
-        .concept-heading::-webkit-details-marker {
-            display: none;
-        }
-
-        .concept-heading::marker {
-            content: "";
-        }
-
-        .concept-heading::after {
-            content: "▼";
-            display: block;
-            font-size: 0.75rem;
-            margin-top: 8px;
-            color: #fff;
-            transition: transform 0.25s ease;
-        }
-
-        .description-panel[open] .concept-heading::after {
-            transform: rotate(180deg);
-        }
-
-        .concept-heading:hover {
-            opacity: 0.7;
-        }
-
-        .concept-heading:focus-visible {
-            outline: 1px dashed #fff;
-            outline-offset: 4px;
-        }
-
-        .description-content {
-            padding-top: 15px;
-        }
-
-        .description-panel[open] .description-content {
-            animation: description-fade 0.4s ease;
-        }
-
-        @keyframes description-fade {
-            from {
-                opacity: 0;
-                transform: translateY(-5px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .section-subheading {
-            font-weight: normal;
-            color: #fff;
-            margin-top: 25px;
-            margin-bottom: 10px;
-            font-size: 1.05rem;
-            border-bottom: 1px dashed #555;
-            padding-bottom: 5px;
-        }
-
-        .description-panel p {
-            margin: 0 0 1.2em 0;
-            line-height: 1.8;
-        }
-
-
-        /* =====================================
-           フッター
-        ===================================== */
-
-        .site-footer {
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            margin-top: 35px;
-            padding: 0 0 65px 0;
-            text-align: center;
-        }
-
-        .footer-group {
-            width: 100%;
-            max-width: 400px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin: 0 auto;
-        }
-
-        .footer-visuals {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            align-items: center;
-            justify-items: center;
-            width: 100%;
-            gap: 0;
-        }
-
-        .page-logo {
-            display: block;
-            width: 100%;
-            max-width: 200px;
-            height: auto;
-            margin: 0;
-            object-fit: contain;
-        }
-
-        .footer-gif {
-            display: block;
-            width: 100%;
-            max-width: 200px;
-            height: auto;
-            margin: 0;
-            object-fit: contain;
-        }
-
-        .logo-tagline {
-            width: 100%;
-            font-family: "ＭＳ Ｐゴシック", "MS PGothic", "Osaka", sans-serif;
-            font-size: 0.95rem;
-            color: #fff;
-            margin: 0;
-            padding: 0;
-            letter-spacing: 1px;
-            font-weight: normal;
-            text-align: center;
-        }
-
-
-        /* =====================================
-           クレヨン背景
-        ===================================== */
-
-        #crayon-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            pointer-events: none;
-            z-index: 1;
-            opacity: 0.65;
-        }
-
-
-        /* =====================================
-           スマートフォン対応
-        ===================================== */
-
-        @media (max-width: 480px) {
-
-            #sound-toggle {
-                bottom: 8px;
-                right: 8px;
-            }
-
-            #sound-toggle canvas {
-                width: 125px;
-                height: 52px;
-            }
-
-            .footer-group {
-                max-width: 320px;
-            }
-
-            .page-logo {
-                max-width: 160px;
-            }
-
-            .footer-gif {
-                max-width: 160px;
-            }
-
-            .site-footer {
-                margin-top: 25px;
-                padding-bottom: 60px;
-            }
-
-            .logo-tagline {
-                font-size: 0.85rem;
-            }
-
-            .concept-heading {
-                font-size: 0.9rem;
-            }
-
-            #light-rays {
-                filter: blur(15px);
-            }
-
-        }
-
-
-        @media (prefers-reduced-motion: reduce) {
-
-            #ambient-light,
-            #light-rays,
-            #light-haze,
-            .description-panel[open] .description-content {
-                animation: none;
-            }
-
-        }
-
-    </style>
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>life zap operator</title>
+
+<style>
+
+/* =====================================
+   ページ全体
+===================================== */
+
+body {
+    font-family: "ＭＳ Ｐゴシック", "MS PGothic", "Osaka", sans-serif;
+    background-color: #1a1a1a;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 40px 20px 20px;
+    text-align: center;
+    overflow-x: hidden;
+    position: relative;
+}
+
+body.intro-running {
+    overflow: hidden;
+}
+
+.container {
+    width: 100%;
+    max-width: 600px;
+    position: relative;
+    z-index: 2;
+}
+
+
+/* =====================================
+   オープニング
+===================================== */
+
+#intro-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10000;
+}
+
+#intro-canvas.finished {
+    display: none;
+}
+
+.intro-running .site-title canvas {
+    visibility: hidden;
+}
+
+.intro-running .page-content {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.page-content {
+    opacity: 1;
+    transition:
+        opacity 1.2s ease,
+        transform 1.2s ease;
+}
+
+.intro-running #sound-toggle {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#sound-toggle {
+    transition: opacity 1.2s ease;
+}
+
+
+/* =====================================
+   時間と連動する光
+===================================== */
+
+#daylight-layer {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+
+    --light-color: 90, 125, 205;
+    --light-strength: 0.36;
+    --light-x: 85%;
+    --light-y: 0%;
+    --light-angle: 235deg;
+}
+
+#ambient-light {
+    position: absolute;
+    inset: -10%;
+
+    background: radial-gradient(
+        ellipse at var(--light-x) var(--light-y),
+        rgba(var(--light-color), var(--light-strength)) 0%,
+        rgba(var(--light-color), calc(var(--light-strength) * 0.55)) 23%,
+        rgba(var(--light-color), calc(var(--light-strength) * 0.16)) 48%,
+        transparent 75%
+    );
+
+    animation: ambient-breath 24s ease-in-out infinite alternate;
+}
+
+#light-rays {
+    position: absolute;
+    inset: -15%;
+
+    background: linear-gradient(
+        var(--light-angle),
+        transparent 10%,
+        rgba(var(--light-color), calc(var(--light-strength) * 0.04)) 20%,
+        rgba(var(--light-color), calc(var(--light-strength) * 0.28)) 31%,
+        rgba(var(--light-color), calc(var(--light-strength) * 0.12)) 43%,
+        transparent 65%
+    );
+
+    filter: blur(22px);
+
+    animation: light-drift 32s ease-in-out infinite alternate;
+}
+
+#light-haze {
+    position: absolute;
+    inset: 0;
+
+    background: radial-gradient(
+        ellipse at var(--light-x) 25%,
+        rgba(var(--light-color), calc(var(--light-strength) * 0.15)),
+        transparent 65%
+    );
+
+    animation: haze-breath 18s ease-in-out infinite alternate;
+}
+
+@keyframes ambient-breath {
+    from {
+        opacity: 0.85;
+        transform: scale(1);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1.06);
+    }
+}
+
+@keyframes light-drift {
+    from {
+        opacity: 0.65;
+        transform: translate(-1%, -1%) rotate(-1deg);
+    }
+    to {
+        opacity: 1;
+        transform: translate(2%, 1%) rotate(1deg);
+    }
+}
+
+@keyframes haze-breath {
+    from {
+        opacity: 0.5;
+    }
+    to {
+        opacity: 0.9;
+    }
+}
+
+
+/* =====================================
+   メインタイトル
+===================================== */
+
+.site-title {
+    margin: 16px auto;
+}
+
+.site-title canvas {
+    width: 100%;
+    max-width: 470px;
+    height: 115px;
+    display: block;
+    margin: auto;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+
+/* =====================================
+   動画プレイヤー
+===================================== */
+
+.video-wrapper {
+    position: relative;
+    width: 100%;
+    padding-bottom: 56.25%;
+    background: #000;
+    margin: 20px 0;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+}
+
+.video-wrapper iframe,
+.video-wrapper #player {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.info-panel {
+    margin-bottom: 20px;
+}
+
+
+/* =====================================
+   クレヨンボタン
+===================================== */
+
+button {
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    color: #fff;
+    padding: 0;
+    cursor: pointer;
+    box-shadow: none;
+    text-shadow: none;
+    transition: opacity 0.1s, transform 0.1s;
+    margin-bottom: 20px;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+button:hover {
+    opacity: 0.75;
+}
+
+button:active {
+    transform: scale(0.96) rotate(-1deg);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+button:focus-visible {
+    outline: 1px dashed white;
+    outline-offset: 4px;
+}
+
+#search-btn {
+    position: relative;
+    padding: 0;
+}
+
+#search-btn canvas {
+    display: block;
+    width: 270px;
+    max-width: 80vw;
+    height: 85px;
+    pointer-events: none;
+}
+
+
+/* =====================================
+   BGM操作ボタン
+===================================== */
+
+#sound-toggle {
+    position: fixed;
+    bottom: 15px;
+    right: 15px;
+    z-index: 9999;
+    margin: 0;
+    padding: 0;
+}
+
+#sound-toggle canvas {
+    display: block;
+    width: 155px;
+    height: 60px;
+    pointer-events: none;
+}
+
+
+/* =====================================
+   折りたたみ式の説明文
+===================================== */
+
+.description-panel {
+    width: 100%;
+    margin-top: 20px;
+    text-align: left;
+    line-height: 1.8;
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: normal;
+}
+
+.concept-heading {
+    display: block;
+    list-style: none;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: normal;
+    color: #fff;
+    text-align: center;
+    line-height: 1.8;
+    letter-spacing: 1px;
+    margin: 0;
+    padding: 10px 0;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity 0.2s;
+}
+
+.concept-heading::-webkit-details-marker {
+    display: none;
+}
+
+.concept-heading::marker {
+    content: "";
+}
+
+.concept-heading::after {
+    content: "▼";
+    display: block;
+    font-size: 0.75rem;
+    margin-top: 8px;
+    color: #fff;
+    transition: transform 0.25s ease;
+}
+
+.description-panel[open] .concept-heading::after {
+    transform: rotate(180deg);
+}
+
+.concept-heading:hover {
+    opacity: 0.7;
+}
+
+.concept-heading:focus-visible {
+    outline: 1px dashed #fff;
+    outline-offset: 4px;
+}
+
+.description-content {
+    padding-top: 15px;
+}
+
+.description-panel[open] .description-content {
+    animation: description-fade 0.4s ease;
+}
+
+@keyframes description-fade {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.section-subheading {
+    font-weight: normal;
+    color: #fff;
+    margin-top: 25px;
+    margin-bottom: 10px;
+    font-size: 1.05rem;
+    border-bottom: 1px dashed #555;
+    padding-bottom: 5px;
+}
+
+.description-panel p {
+    margin: 0 0 1.2em 0;
+    line-height: 1.8;
+}
+
+
+/* =====================================
+   フッター
+===================================== */
+
+.site-footer {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-top: 35px;
+    padding: 0 0 65px;
+    text-align: center;
+}
+
+.footer-group {
+    width: 100%;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0 auto;
+}
+
+.footer-visuals {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    justify-items: center;
+    width: 100%;
+    gap: 0;
+}
+
+.page-logo,
+.footer-gif {
+    display: block;
+    width: 100%;
+    max-width: 200px;
+    height: auto;
+    margin: 0;
+    object-fit: contain;
+}
+
+.logo-tagline {
+    width: 100%;
+    font-family: "ＭＳ Ｐゴシック", "MS PGothic", "Osaka", sans-serif;
+    font-size: 0.95rem;
+    color: #fff;
+    margin: 0;
+    padding: 0;
+    letter-spacing: 1px;
+    font-weight: normal;
+    text-align: center;
+}
+
+
+/* =====================================
+   クレヨン背景
+===================================== */
+
+#crayon-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.65;
+}
+
+
+/* =====================================
+   スマートフォン対応
+===================================== */
+
+@media (max-width: 480px) {
+
+    #sound-toggle {
+        bottom: 8px;
+        right: 8px;
+    }
+
+    #sound-toggle canvas {
+        width: 125px;
+        height: 52px;
+    }
+
+    .footer-group {
+        max-width: 320px;
+    }
+
+    .page-logo,
+    .footer-gif {
+        max-width: 160px;
+    }
+
+    .site-footer {
+        margin-top: 25px;
+        padding-bottom: 60px;
+    }
+
+    .logo-tagline {
+        font-size: 0.85rem;
+    }
+
+    .concept-heading {
+        font-size: 0.9rem;
+    }
+
+    #light-rays {
+        filter: blur(15px);
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    #ambient-light,
+    #light-rays,
+    #light-haze,
+    .description-panel[open] .description-content {
+        animation: none;
+    }
+
+    .page-content {
+        transition: none;
+    }
+
+}
+
+</style>
 </head>
 
-<body>
+<body class="intro-running">
 
 
-<!-- =====================================
-     時間と連動する光
-===================================== -->
+<!-- 時間と連動する光 -->
 
 <div id="daylight-layer" aria-hidden="true">
 
     <div id="ambient-light"></div>
-
     <div id="light-rays"></div>
-
     <div id="light-haze"></div>
 
 </div>
 
 
-<!-- =====================================
-     MP3 BGM
-===================================== -->
+<!-- BGM -->
 
 <audio
     id="bgm"
@@ -558,17 +583,20 @@
 </button>
 
 
-<!-- クレヨン背景 -->
+<!-- 通常のクレヨン背景 -->
 
 <canvas id="crayon-canvas" aria-hidden="true"></canvas>
+
+
+<!-- オープニング用キャンバス -->
+
+<canvas id="intro-canvas" aria-hidden="true"></canvas>
 
 
 <div class="container">
 
 
-    <!-- =====================================
-         メインタイトル
-    ====================================== -->
+    <!-- メインタイトル -->
 
     <h1 class="site-title">
 
@@ -581,1242 +609,1790 @@
     </h1>
 
 
-    <!-- =====================================
-         動画プレイヤー
-    ====================================== -->
+    <!-- オープニング後に表示する部分 -->
 
-    <div class="video-wrapper" id="player-container">
+    <div class="page-content" id="page-content" inert>
 
-        <div id="player" class="w-full h-full"></div>
+
+        <!-- 動画プレイヤー -->
+
+        <div class="video-wrapper" id="player-container">
+
+            <div id="player"></div>
+
+        </div>
+
+
+        <!-- 動画情報 -->
+
+        <div class="info-panel">
+
+            <div id="video-title"
+                style="font-weight:bold; font-size:1.1rem;">
+            </div>
+
+            <div id="video-stats"
+                style="color:#aaa; margin-top:5px; font-size:0.9rem;">
+            </div>
+
+        </div>
+
+
+        <!-- next memories -->
+
+        <button id="search-btn" onclick="findRandomVideo()">
+
+            <span class="sr-only" id="search-label">
+                next memories
+            </span>
+
+            <canvas id="rawbutton" aria-hidden="true"></canvas>
+
+        </button>
+
+        <div id="error-msg"
+            style="color:#ff6b6b; margin-bottom:15px;">
+        </div>
+
+
+        <!-- 折りたたみ式の説明文 -->
+
+        <details class="description-panel">
+
+            <summary class="concept-heading">
+                【ご案内】当サイトのコンセプトおよびご利用に関する重要なお願い
+            </summary>
+
+            <div class="description-content">
+
+                <div class="section-subheading">
+                    ■ インターネットの奥に埋もれた、何気ない風景との出会い
+                </div>
+
+                <p>
+                    当サイトは、収集時の再生数100回未満というフィルターを通し、広大なインターネットの底にひっそりと息づく「何気ない風景」と出会うことができる場所です。
+                </p>
+
+                <p>
+                    普段のインターネット空間で切り取られ、拡散されるような、強い感情や刺激的な出来事。あるいは「見せるために作られた瞬間」はここにはありません。そこにあるのは、ただ誰かが生きている時間の、飾らない断片だけです。
+                </p>
+
+                <p>
+                    それらを眺めていると、見知らぬ誰かの人生を覗いているようでありながら、なぜかご自身の記憶の奥底に触れているような感覚を覚えるかもしれません。まるで古いホームビデオを見返すときのような、説明のつかない懐かしさや温かさがそこに存在しています。
+                </p>
+
+                <p>
+                    車窓から流れる景色を眺めるように、ひとつの動画は目の前をすぐに通り過ぎていきます。次の記憶へ進むと、直前の映像は流れ去っていきます。けれど、その一瞬の映像のなかに、人の存在や生活の気配が確かに残されています。
+                </p>
+
+                <div class="section-subheading">
+                    ■ Life Zap Operator ご利用上の制限と警告
+                </div>
+
+                <p>
+                    当システムでは、定期的に収集された記憶の中から映像をお届けします。収集状況によっては、一時的に記憶が見つからない場合があります。
+                </p>
+
+                <p>
+                    他者の人生を覗き見る際には、節度を持ったご利用をお願い申し上げます。
+                </p>
+
+                <p>
+                    また、他者の人生への過剰な干渉は、お客様ご自身が現実の人生に戻れなくなる危険性を伴います。一期一会の風景との出会いを大切に、節度を持ったご利用をお願い申し上げます。
+                </p>
+
+            </div>
+
+        </details>
+
+
+        <!-- フッター -->
+
+        <footer class="site-footer">
+
+            <div class="footer-group">
+
+                <div class="footer-visuals">
+
+                    <img
+                        src="new_rogowhite.png"
+                        alt="暗渠ネットワークロゴ"
+                        class="page-logo">
+
+                    <img
+                        src="ankyochan.gif"
+                        alt="暗渠ネットワークキャラクター"
+                        class="footer-gif">
+
+                </div>
+
+                <div class="logo-tagline">
+                    暗渠ネットワークは、安全です。
+                </div>
+
+            </div>
+
+        </footer>
 
     </div>
-
-
-    <!-- 動画情報 -->
-
-    <div class="info-panel">
-
-        <div id="video-title"
-             style="font-weight:bold; font-size:1.1rem;">
-        </div>
-
-        <div id="video-stats"
-             style="color:#aaa; margin-top:5px; font-size:0.9rem;">
-        </div>
-
-    </div>
-
-
-    <!-- next memoriesボタン -->
-
-    <button id="search-btn" onclick="findRandomVideo()">
-
-        <span class="sr-only" id="search-label">
-            next memories
-        </span>
-
-        <canvas id="rawbutton" aria-hidden="true"></canvas>
-
-    </button>
-
-
-    <div id="error-msg"
-         style="color:#ff6b6b; margin-bottom:15px;">
-    </div>
-
-
-    <!-- =====================================
-         折りたたみ式の説明文
-    ====================================== -->
-
-    <details class="description-panel">
-
-        <summary class="concept-heading">
-            【ご案内】当サイトのコンセプトおよびご利用に関する重要なお願い
-        </summary>
-
-        <div class="description-content">
-
-            <div class="section-subheading">
-                ■ インターネットの奥に埋もれた、何気ない風景との出会い
-            </div>
-
-            <p>
-                当サイトは、収集時の再生数100回未満というフィルターを通し、広大なインターネットの底にひっそりと息づく「何気ない風景」と出会うことができる場所です。
-            </p>
-
-            <p>
-                普段のインターネット空間で切り取られ、拡散されるような、強い感情や刺激的な出来事。あるいは「見せるために作られた瞬間」はここにはありません。そこにあるのは、ただ誰かが生きている時間の、飾らない断片だけです。
-            </p>
-
-            <p>
-                それらを眺めていると、見知らぬ誰かの人生を覗いているようでありながら、なぜかご自身の記憶の奥底に触れているような感覚を覚えるかもしれません。まるで古いホームビデオを見返すときのような、説明のつかない懐かしさや温かさがそこに存在しています。
-            </p>
-
-            <p>
-                車窓から流れる景色を眺めるように、ひとつの動画は目の前をすぐに通り過ぎていきます。次の記憶へ進むと、直前の映像は流れ去っていきます。けれど、その一瞬の映像のなかに、人の存在や生活の気配が確かに残されています。
-            </p>
-
-            <div class="section-subheading">
-                ■ Life Zap Operator ご利用上の制限と警告
-            </div>
-
-            <p>
-                当システムでは、定期的に収集された記憶の中から映像をお届けします。収集状況によっては、一時的に記憶が見つからない場合があります。
-            </p>
-
-            <p>
-                他者の人生を覗き見る際には、節度を持ったご利用をお願い申し上げます。
-            </p>
-
-            <p>
-                また、他者の人生への過剰な干渉は、お客様ご自身が現実の人生に戻れなくなる危険性を伴います。一期一会の風景との出会いを大切に、節度を持ったご利用をお願い申し上げます。
-            </p>
-
-        </div>
-
-    </details>
-
-
-    <!-- =====================================
-         フッター
-         常に表示される
-    ====================================== -->
-
-    <footer class="site-footer">
-
-        <div class="footer-group">
-
-            <div class="footer-visuals">
-
-                <img
-                    src="new_rogowhite.png"
-                    alt="暗渠ネットワークロゴ"
-                    class="page-logo">
-
-                <img
-                    src="ankyochan.gif"
-                    alt="暗渠ネットワークキャラクター"
-                    class="footer-gif">
-
-            </div>
-
-            <div class="logo-tagline">
-                暗渠ネットワークは、安全です。
-            </div>
-
-        </div>
-
-    </footer>
 
 </div>
 
 
 <script>
 
-    // ==========================================
-    // 現実の時間と連動する光
-    // ==========================================
+/* ==========================================
+   基本設定
+========================================== */
 
-    const daylightLayer =
-        document.getElementById("daylight-layer");
+const INTRO_DURATION = 7.0;
 
+const INTRO_FPS = 10;
 
-    // null = 現実の時刻
-    // 17 = 夕方17時
-    // 23.5 = 深夜23時30分
+const DEBUG_HOUR = null;
 
-    const DEBUG_HOUR = null;
+const LIGHT_INTENSITY = 1.0;
 
+const REDUCED_MOTION = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+).matches;
 
-    // 光全体の強さ
+let introActive = !REDUCED_MOTION;
 
-    const LIGHT_INTENSITY = 1.0;
+let introStart = null;
 
+let introProgress = introActive ? 0 : 1;
 
-    // 時間ごとの光の設定
-
-    const lightTimeline = [
-
-        {
-            hour: 0,
-            color: [90, 125, 205],
-            strength: 0.36,
-            x: 85,
-            y: 0,
-            angle: 235
-        },
-
-        {
-            hour: 3,
-            color: [85, 110, 185],
-            strength: 0.28,
-            x: 65,
-            y: -10,
-            angle: 190
-        },
-
-        {
-            hour: 4,
-            color: [100, 130, 190],
-            strength: 0.32,
-            x: 25,
-            y: 0,
-            angle: 140
-        },
-
-        {
-            hour: 5,
-            color: [200, 135, 165],
-            strength: 0.40,
-            x: 5,
-            y: 15,
-            angle: 125
-        },
-
-        {
-            hour: 6,
-            color: [255, 174, 140],
-            strength: 0.55,
-            x: 0,
-            y: 15,
-            angle: 125
-        },
-
-        {
-            hour: 8,
-            color: [255, 215, 170],
-            strength: 0.60,
-            x: 15,
-            y: 0,
-            angle: 140
-        },
-
-        {
-            hour: 9,
-            color: [255, 231, 180],
-            strength: 0.65,
-            x: 25,
-            y: -5,
-            angle: 150
-        },
-
-        {
-            hour: 12,
-            color: [255, 248, 220],
-            strength: 0.75,
-            x: 50,
-            y: -15,
-            angle: 180
-        },
-
-        {
-            hour: 14,
-            color: [255, 235, 190],
-            strength: 0.70,
-            x: 65,
-            y: -5,
-            angle: 205
-        },
-
-        {
-            hour: 15,
-            color: [255, 210, 135],
-            strength: 0.65,
-            x: 75,
-            y: 0,
-            angle: 215
-        },
-
-        {
-            hour: 16,
-            color: [255, 175, 90],
-            strength: 0.75,
-            x: 90,
-            y: 5,
-            angle: 230
-        },
-
-        {
-            hour: 17,
-            color: [255, 136, 55],
-            strength: 0.85,
-            x: 100,
-            y: 10,
-            angle: 235
-        },
-
-        {
-            hour: 18,
-            color: [245, 100, 65],
-            strength: 0.65,
-            x: 100,
-            y: 20,
-            angle: 245
-        },
-
-        {
-            hour: 18.5,
-            color: [220, 77, 65],
-            strength: 0.55,
-            x: 100,
-            y: 30,
-            angle: 250
-        },
-
-        {
-            hour: 19,
-            color: [145, 100, 165],
-            strength: 0.42,
-            x: 95,
-            y: 15,
-            angle: 245
-        },
-
-        {
-            hour: 20,
-            color: [100, 125, 200],
-            strength: 0.36,
-            x: 90,
-            y: 0,
-            angle: 235
-        },
-
-        {
-            hour: 22,
-            color: [110, 145, 220],
-            strength: 0.38,
-            x: 90,
-            y: -5,
-            angle: 235
-        },
-
-        {
-            hour: 24,
-            color: [90, 125, 205],
-            strength: 0.36,
-            x: 85,
-            y: 0,
-            angle: 235
-        }
-
-    ];
+let pageRevealed = false;
 
 
-    function lerp(a, b, t) {
+/* ==========================================
+   共通計算
+========================================== */
 
-        return a + (b - a) * t;
+function clamp(v, min = 0, max = 1) {
+    return Math.max(min, Math.min(max, v));
+}
 
+function lerp(a, b, t) {
+    return a + (b - a) * t;
+}
+
+function smooth(v) {
+    v = clamp(v);
+    return v * v * (3 - 2 * v);
+}
+
+function rng(seed) {
+
+    return () => {
+
+        seed = (
+            Math.imul(seed, 1664525) + 1013904223
+        ) >>> 0;
+
+        return seed / 4294967296;
+
+    };
+
+}
+
+
+/* ==========================================
+   現実の時間と連動する光
+========================================== */
+
+const daylightLayer =
+    document.getElementById("daylight-layer");
+
+const lightTimeline = [
+
+    {hour:0, color:[90,125,205], strength:0.36, x:85, y:0, angle:235},
+
+    {hour:3, color:[85,110,185], strength:0.28, x:65, y:-10, angle:190},
+
+    {hour:4, color:[100,130,190], strength:0.32, x:25, y:0, angle:140},
+
+    {hour:5, color:[200,135,165], strength:0.40, x:5, y:15, angle:125},
+
+    {hour:6, color:[255,174,140], strength:0.55, x:0, y:15, angle:125},
+
+    {hour:8, color:[255,215,170], strength:0.60, x:15, y:0, angle:140},
+
+    {hour:9, color:[255,231,180], strength:0.65, x:25, y:-5, angle:150},
+
+    {hour:12, color:[255,248,220], strength:0.75, x:50, y:-15, angle:180},
+
+    {hour:14, color:[255,235,190], strength:0.70, x:65, y:-5, angle:205},
+
+    {hour:15, color:[255,210,135], strength:0.65, x:75, y:0, angle:215},
+
+    {hour:16, color:[255,175,90], strength:0.75, x:90, y:5, angle:230},
+
+    {hour:17, color:[255,136,55], strength:0.85, x:100, y:10, angle:235},
+
+    {hour:18, color:[245,100,65], strength:0.65, x:100, y:20, angle:245},
+
+    {hour:18.5, color:[220,77,65], strength:0.55, x:100, y:30, angle:250},
+
+    {hour:19, color:[145,100,165], strength:0.42, x:95, y:15, angle:245},
+
+    {hour:20, color:[100,125,200], strength:0.36, x:90, y:0, angle:235},
+
+    {hour:22, color:[110,145,220], strength:0.38, x:90, y:-5, angle:235},
+
+    {hour:24, color:[90,125,205], strength:0.36, x:85, y:0, angle:235}
+
+];
+
+function getCurrentHour() {
+
+    if (DEBUG_HOUR !== null) {
+        return ((DEBUG_HOUR % 24) + 24) % 24;
     }
 
+    const now = new Date();
 
-    // 端末の現在時刻を取得
+    return (
+        now.getHours() +
+        now.getMinutes() / 60 +
+        now.getSeconds() / 3600 +
+        now.getMilliseconds() / 3600000
+    );
 
-    function getCurrentHour() {
+}
 
-        if (DEBUG_HOUR !== null) {
+function getLightState(hour) {
 
-            return ((DEBUG_HOUR % 24) + 24) % 24;
+    let start = lightTimeline[0];
+    let end = lightTimeline[1];
+
+    for (let i = 0; i < lightTimeline.length - 1; i++) {
+
+        if (
+            hour >= lightTimeline[i].hour &&
+            hour < lightTimeline[i + 1].hour
+        ) {
+
+            start = lightTimeline[i];
+            end = lightTimeline[i + 1];
+            break;
 
         }
 
-        const now = new Date();
+    }
 
-        return (
+    const p = clamp(
+        (hour - start.hour) /
+        (end.hour - start.hour)
+    );
 
-            now.getHours() +
+    return {
 
-            now.getMinutes() / 60 +
+        color: start.color.map(
+            (v, i) => Math.round(
+                lerp(v, end.color[i], p)
+            )
+        ),
 
-            now.getSeconds() / 3600 +
+        strength: lerp(start.strength, end.strength, p),
 
-            now.getMilliseconds() / 3600000
+        x: lerp(start.x, end.x, p),
 
-        );
+        y: lerp(start.y, end.y, p),
+
+        angle: lerp(start.angle, end.angle, p)
+
+    };
+
+}
+
+function updateDaylight() {
+
+    const light = getLightState(getCurrentHour());
+
+    const strength = clamp(
+        light.strength * LIGHT_INTENSITY
+    );
+
+    daylightLayer.style.setProperty(
+        "--light-color",
+        light.color.join(", ")
+    );
+
+    daylightLayer.style.setProperty(
+        "--light-strength",
+        strength.toFixed(4)
+    );
+
+    daylightLayer.style.setProperty(
+        "--light-x",
+        light.x.toFixed(3) + "%"
+    );
+
+    daylightLayer.style.setProperty(
+        "--light-y",
+        light.y.toFixed(3) + "%"
+    );
+
+    daylightLayer.style.setProperty(
+        "--light-angle",
+        light.angle.toFixed(3) + "deg"
+    );
+
+}
+
+updateDaylight();
+
+daylightLayer.style.opacity = introActive ? "0" : "1";
+
+setInterval(updateDaylight, 1000);
+
+document.addEventListener("visibilitychange", () => {
+
+    if (!document.hidden) {
+        updateDaylight();
+    }
+
+});
+
+window.addEventListener("pageshow", updateDaylight);
+
+
+/* ==========================================
+   Cloudflare Worker
+========================================== */
+
+const WORKER_URL =
+    "https://life-zap-operater.nachi-71000.workers.dev";
+
+let lastVideoId = "";
+let player;
+let isPlayerReady = false;
+
+
+/* ==========================================
+   BGM
+========================================== */
+
+const bgm = document.getElementById("bgm");
+
+const soundToggle =
+    document.getElementById("sound-toggle");
+
+let soundEnabled = true;
+let videoPlaying = false;
+let autoplayBlocked = false;
+let playPending = false;
+let audioError = false;
+
+bgm.volume = 0.5;
+bgm.loop = true;
+bgm.muted = false;
+
+function updateSoundButton() {
+
+    const label = !soundEnabled
+        ? "sound OFF"
+        : audioError
+            ? "sound ERROR"
+            : autoplayBlocked
+                ? "sound START"
+                : "sound ON";
+
+    document.getElementById("sound-label")
+        .textContent = label;
+
+    soundToggle.setAttribute(
+        "aria-pressed",
+        String(soundEnabled)
+    );
+
+    drawCrayonButton(
+        "rawsound",
+        label.toUpperCase(),
+        true
+    );
+
+}
+
+function syncBGM() {
+
+    if (!soundEnabled || videoPlaying) {
+        bgm.pause();
+        return;
+    }
+
+    if (playPending) return;
+
+    if (!bgm.paused) {
+
+        autoplayBlocked = false;
+        updateSoundButton();
+        return;
 
     }
 
+    bgm.muted = false;
+    playPending = true;
 
-    // 時刻に対応する光を計算
+    let playPromise;
 
-    function getLightState(hour) {
+    try {
 
-        let start = lightTimeline[0];
-        let end = lightTimeline[1];
+        playPromise = bgm.play();
 
-        for (let i = 0; i < lightTimeline.length - 1; i++) {
+    } catch (error) {
 
-            if (
-                hour >= lightTimeline[i].hour &&
-                hour < lightTimeline[i + 1].hour
-            ) {
+        playPending = false;
+        autoplayBlocked = true;
+        updateSoundButton();
 
-                start = lightTimeline[i];
-                end = lightTimeline[i + 1];
+        console.error("BGM:", error);
+        return;
 
-                break;
+    }
+
+    Promise.resolve(playPromise)
+
+        .then(() => {
+
+            autoplayBlocked = false;
+            audioError = false;
+
+            if (!soundEnabled || videoPlaying) {
+                bgm.pause();
+            }
+
+            updateSoundButton();
+
+        })
+
+        .catch(error => {
+
+            if (error.name === "NotAllowedError") {
+
+                autoplayBlocked = true;
+
+            } else if (error.name !== "AbortError") {
+
+                audioError = true;
+                console.error("BGM:", error);
 
             }
 
-        }
-
-        const progress = Math.max(
-            0,
-            Math.min(
-                1,
-                (hour - start.hour) /
-                (end.hour - start.hour)
-            )
-        );
-
-        const color = start.color.map(
-            (value, index) => Math.round(
-                lerp(value, end.color[index], progress)
-            )
-        );
-
-        return {
-
-            color,
-
-            strength: lerp(
-                start.strength,
-                end.strength,
-                progress
-            ),
-
-            x: lerp(start.x, end.x, progress),
-
-            y: lerp(start.y, end.y, progress),
-
-            angle: lerp(
-                start.angle,
-                end.angle,
-                progress
-            )
-
-        };
-
-    }
-
-
-    // 光のレイヤーを更新
-
-    function updateDaylight() {
-
-        const hour = getCurrentHour();
-
-        const light = getLightState(hour);
-
-        const strength = Math.max(
-            0,
-            Math.min(
-                1,
-                light.strength * LIGHT_INTENSITY
-            )
-        );
-
-        daylightLayer.style.setProperty(
-            "--light-color",
-            light.color.join(", ")
-        );
-
-        daylightLayer.style.setProperty(
-            "--light-strength",
-            strength.toFixed(4)
-        );
-
-        daylightLayer.style.setProperty(
-            "--light-x",
-            light.x.toFixed(3) + "%"
-        );
-
-        daylightLayer.style.setProperty(
-            "--light-y",
-            light.y.toFixed(3) + "%"
-        );
-
-        daylightLayer.style.setProperty(
-            "--light-angle",
-            light.angle.toFixed(3) + "deg"
-        );
-
-    }
-
-
-    updateDaylight();
-
-    setInterval(updateDaylight, 1000);
-
-
-    document.addEventListener("visibilitychange", () => {
-
-        if (!document.hidden) {
-
-            updateDaylight();
-
-        }
-
-    });
-
-    window.addEventListener("pageshow", updateDaylight);
-
-
-    // ==========================================
-    // Cloudflare Worker
-    // 既存のURLは変更しない
-    // ==========================================
-
-    const WORKER_URL =
-        "https://life-zap-operater.nachi-71000.workers.dev";
-
-    let lastVideoId = "";
-    let player;
-    let isPlayerReady = false;
-
-
-    // ==========================================
-    // MP3 BGM再生処理
-    // ==========================================
-
-    const bgm = document.getElementById("bgm");
-
-    const soundToggle =
-        document.getElementById("sound-toggle");
-
-    let soundEnabled = true;
-    let videoPlaying = false;
-    let autoplayBlocked = false;
-    let playPending = false;
-    let audioError = false;
-
-    bgm.volume = 0.5;
-    bgm.loop = true;
-    bgm.muted = false;
-
-
-    function updateSoundButton() {
-
-        const label = !soundEnabled
-            ? "sound OFF"
-            : audioError
-                ? "sound ERROR"
-                : autoplayBlocked
-                    ? "sound START"
-                    : "sound ON";
-
-        document.getElementById("sound-label")
-            .textContent = label;
-
-        soundToggle.setAttribute(
-            "aria-pressed",
-            String(soundEnabled)
-        );
-
-        drawCrayonButton(
-            "rawsound",
-            label.toUpperCase(),
-            true
-        );
-
-    }
-
-
-    function syncBGM() {
-
-        if (!soundEnabled || videoPlaying) {
-
-            bgm.pause();
-
-            return;
-
-        }
-
-        if (playPending) return;
-
-        if (!bgm.paused) {
-
-            autoplayBlocked = false;
-
             updateSoundButton();
 
-            return;
+        })
 
-        }
-
-        bgm.muted = false;
-
-        playPending = true;
-
-        let playPromise;
-
-        try {
-
-            playPromise = bgm.play();
-
-        } catch (error) {
+        .finally(() => {
 
             playPending = false;
 
-            autoplayBlocked = true;
+        });
 
-            updateSoundButton();
+}
 
-            console.error("BGM:", error);
+bgm.addEventListener("error", () => {
 
-            return;
+    audioError = true;
+    playPending = false;
 
-        }
+    updateSoundButton();
 
-        Promise.resolve(playPromise)
+    console.error("MP3 audio error:", bgm.error);
 
-            .then(() => {
+});
 
-                autoplayBlocked = false;
-
-                audioError = false;
-
-                if (!soundEnabled || videoPlaying) {
-
-                    bgm.pause();
-
-                }
-
-                updateSoundButton();
-
-            })
-
-            .catch(error => {
-
-                if (error.name === "NotAllowedError") {
-
-                    autoplayBlocked = true;
-
-                } else if (error.name !== "AbortError") {
-
-                    audioError = true;
-
-                    console.error("BGM:", error);
-
-                }
-
-                updateSoundButton();
-
-            })
-
-            .finally(() => {
-
-                playPending = false;
-
-            });
-
-    }
-
-
-    // 音源読み込みエラー
-
-    bgm.addEventListener("error", () => {
+bgm.querySelector("source")
+    .addEventListener("error", () => {
 
         audioError = true;
-
         playPending = false;
 
         updateSoundButton();
 
-        console.error("MP3 audio error:", bgm.error);
+        console.error("bgm.mp3 could not be loaded.");
 
     });
 
+bgm.addEventListener("playing", () => {
 
-    bgm.querySelector("source")
-        .addEventListener("error", () => {
+    if (!soundEnabled || videoPlaying) {
 
-            audioError = true;
+        bgm.pause();
+        return;
 
-            playPending = false;
+    }
 
-            updateSoundButton();
+    autoplayBlocked = false;
+    audioError = false;
 
-            console.error("bgm.mp3 could not be loaded.");
+    updateSoundButton();
 
-        });
+});
 
+soundToggle.addEventListener("click", () => {
 
-    // BGM再生状態
+    if (audioError) {
 
-    bgm.addEventListener("playing", () => {
+        audioError = false;
+        soundEnabled = true;
+        playPending = false;
 
-        if (!soundEnabled || videoPlaying) {
+        bgm.load();
 
-            bgm.pause();
-
-            return;
-
-        }
+    } else if (autoplayBlocked && soundEnabled) {
 
         autoplayBlocked = false;
 
-        audioError = false;
-
-        updateSoundButton();
-
-    });
-
-
-    // BGMのON・OFF切り替え
-
-    soundToggle.addEventListener("click", () => {
-
-        if (audioError) {
-
-            audioError = false;
-
-            soundEnabled = true;
-
-            playPending = false;
-
-            bgm.load();
-
-        } else if (autoplayBlocked && soundEnabled) {
-
-            autoplayBlocked = false;
-
-        } else if (
-            soundEnabled &&
-            bgm.paused &&
-            !videoPlaying
-        ) {
-
-            soundEnabled = true;
-
-        } else {
-
-            soundEnabled = !soundEnabled;
-
-        }
-
-        syncBGM();
-
-        updateSoundButton();
-
-    });
-
-
-    // ==========================================
-    // iPhone・Androidのタッチ操作
-    // ==========================================
-
-    function unlockAudio(event) {
-
-        if (soundToggle.contains(event.target)) {
-
-            return;
-
-        }
-
-        if (
-            soundEnabled &&
-            !videoPlaying &&
-            bgm.paused
-        ) {
-
-            syncBGM();
-
-        }
-
-    }
-
-    document.addEventListener(
-        "touchend",
-        unlockAudio,
-        { passive: true }
-    );
-
-    document.addEventListener(
-        "pointerup",
-        unlockAudio
-    );
-
-    document.addEventListener(
-        "click",
-        unlockAudio
-    );
-
-    document.addEventListener(
-        "keydown",
-        unlockAudio
-    );
-
-
-    // ==========================================
-    // YouTubeとBGMの連動
-    // ==========================================
-
-    function handleVideoState(event) {
-
-        if ([1, 3].includes(event.data)) {
-
-            videoPlaying = true;
-
-            bgm.pause();
-
-        } else if (
-
-            [0, 2, 5].includes(event.data) ||
-
-            (event.data === -1 && !lastVideoId)
-
-        ) {
-
-            videoPlaying = false;
-
-            syncBGM();
-
-        }
-
-    }
-
-
-    function handleVideoError() {
-
-        videoPlaying = false;
-
-        syncBGM();
-
-    }
-
-
-    function onYouTubeIframeAPIReady() {
-
-        player = new YT.Player("player", {
-
-            height: "100%",
-            width: "100%",
-            videoId: "",
-
-            playerVars: {
-
-                autoplay: 1,
-                controls: 1,
-                disablekb: 0,
-                modestbranding: 1,
-                rel: 0,
-                playsinline: 1
-
-            },
-
-            events: {
-
-                onReady: () => {
-
-                    isPlayerReady = true;
-
-                },
-
-                onStateChange: handleVideoState,
-
-                onError: handleVideoError,
-
-                onAutoplayBlocked: handleVideoError
-
-            }
-
-        });
-
-    }
-
-
-    // ==========================================
-    // ランダム動画取得
-    // ==========================================
-
-    async function findRandomVideo() {
-
-        const btn =
-            document.getElementById("search-btn");
-
-        const msg =
-            document.getElementById("error-msg");
-
-        if (!isPlayerReady) {
-
-            msg.textContent =
-                "プレイヤーを準備しています。少しお待ちください。";
-
-            return;
-
-        }
-
-        btn.disabled = true;
-
-        setSearchLabel("Searching...");
-
-        msg.textContent = "";
-
-        try {
-
-            const url =
-                new URL(WORKER_URL + "/video");
-
-            if (lastVideoId) {
-
-                url.searchParams.set(
-                    "exclude",
-                    lastVideoId
-                );
-
-            }
-
-            const response = await fetch(url, {
-
-                cache: "no-store"
-
-            });
-
-            if (response.status === 503) {
-
-                msg.textContent =
-                    "記憶を収集中です。時間をおいて再度お試しください。";
-
-                return;
-
-            }
-
-            if (!response.ok) {
-
-                throw new Error(
-                    "Worker: " + response.status
-                );
-
-            }
-
-            const video = await response.json();
-
-            if (!video.id) {
-
-                throw new Error("Invalid video");
-
-            }
-
-            videoPlaying = true;
-
-            bgm.pause();
-
-            player.loadVideoById(video.id);
-
-            lastVideoId = video.id;
-
-            document.getElementById("video-title")
-                .textContent = video.title;
-
-            document.getElementById("video-stats")
-                .textContent =
-                `収集時の再生回数: ${video.viewCount} 回`;
-
-        } catch (error) {
-
-            msg.textContent =
-                "記憶の取得に失敗しました。時間をおいて再度お試しください。";
-
-            videoPlaying = [1, 3].includes(
-                player.getPlayerState()
-            );
-
-            syncBGM();
-
-            console.error(error);
-
-        } finally {
-
-            btn.disabled = false;
-
-            setSearchLabel("next memories");
-
-        }
-
-    }
-
-
-    // ==========================================
-    // クレヨン描画用乱数
-    // ==========================================
-
-    function rng(seed) {
-
-        return () => {
-
-            seed = (
-
-                Math.imul(seed, 1664525) +
-
-                1013904223
-
-            ) >>> 0;
-
-            return seed / 4294967296;
-
-        };
-
-    }
-
-
-    // ==========================================
-    // 手描き文字の骨格
-    // ==========================================
-
-    const glyph = {
-
-        A: [
-            [0,1,.45,0,1,1],
-            [.2,.64,.8,.58]
-        ],
-
-        B: [
-            [.1,1,.1,0,.7,.03,.92,.23,.7,.46,.1,.48],
-            [.1,.48,.8,.5,.98,.75,.7,.98,.1,1]
-        ],
-
-        C: [
-            [.95,.1,.5,0,.1,.2,.05,.75,.4,1,.95,.85]
-        ],
-
-        D: [
-            [.1,1,.1,0,.6,.03,.92,.25,.98,.6,.75,.9,.1,1]
-        ],
-
-        E: [
-            [.9,.02,.1,0,.15,1,.95,.92],
-            [.12,.48,.75,.43]
-        ],
-
-        F: [
-            [.15,1,.1,0,.9,.04],
-            [.12,.45,.75,.4]
-        ],
-
-        G: [
-            [.95,.1,.4,0,.05,.3,.1,.8,.5,1,.95,.8,.95,.5,.55,.5]
-        ],
-
-        H: [
-            [.1,0,.05,1],
-            [.9,0,.95,1],
-            [.1,.5,.9,.45]
-        ],
-
-        I: [
-            [.45,0,.5,1]
-        ],
-
-        J: [
-            [.8,0,.8,.8,.55,1,.2,.9,.05,.7]
-        ],
-
-        K: [
-            [.1,0,.1,1],
-            [.95,0,.15,.55,.98,1]
-        ],
-
-        L: [
-            [.2,0,.1,1,.9,.95]
-        ],
-
-        M: [
-            [0,1,.1,0,.5,.65,.9,0,1,1]
-        ],
-
-        N: [
-            [.1,1,.05,0,.9,1,.95,0]
-        ],
-
-        O: [
-            [.45,0,.08,.16,0,.65,.25,.98,.75,.95,.98,.55,.85,.1,.45,0]
-        ],
-
-        P: [
-            [.1,1,.08,0,.7,.02,.94,.23,.8,.48,.12,.5]
-        ],
-
-        Q: [
-            [.45,0,.08,.16,0,.65,.25,.98,.75,.95,.98,.55,.85,.1,.45,0],
-            [.55,.65,1.05,1.1]
-        ],
-
-        R: [
-            [.1,1,.1,0,.8,.02,.94,.27,.65,.48,.1,.48],
-            [.4,.48,.98,1]
-        ],
-
-        S: [
-            [.95,.1,.55,0,.1,.2,.15,.4,.85,.65,.95,.83,.5,1,0,.85]
-        ],
-
-        T: [
-            [0,.02,1,0],
-            [.52,0,.47,1]
-        ],
-
-        U: [
-            [.08,0,.05,.65,.2,.93,.55,1,.9,.8,.95,0]
-        ],
-
-        V: [
-            [0,0,.45,1,1,0]
-        ],
-
-        W: [
-            [0,0,.2,1,.5,.4,.75,1,1,0]
-        ],
-
-        X: [
-            [0,0,1,1],
-            [1,0,0,1]
-        ],
-
-        Y: [
-            [0,0,.5,.5,1,0],
-            [.5,.5,.45,1]
-        ],
-
-        Z: [
-            [0,.05,.95,0,.05,1,1,.94]
-        ],
-
-        ".": [
-            [.5,.95,.52,1]
-        ]
-
-    };
-
-
-    // ==========================================
-    // クレヨンの粒子・かすれ描画
-    // ==========================================
-
-    function wax(
-        g,
-        x,
-        y,
-        x2,
-        y2,
-        w,
-        color,
-        r,
-        density = 12
+    } else if (
+        soundEnabled &&
+        bgm.paused &&
+        !videoPlaying
     ) {
 
-        const d = Math.hypot(
-            x2 - x,
-            y2 - y
-        );
+        soundEnabled = true;
 
-        const n = Math.max(
-            1,
-            Math.ceil(d * density)
-        );
+    } else {
 
-        g.fillStyle = color;
+        soundEnabled = !soundEnabled;
 
-        for (let i = 0; i < n; i++) {
+    }
 
-            const t = r();
+    syncBGM();
+    updateSoundButton();
 
-            const o = (r() - 0.5) * w;
+});
 
-            g.globalAlpha = 0.1 + r() * 0.6;
 
-            g.fillRect(
+/* ==========================================
+   スマートフォンの音声再生制限への対応
+========================================== */
 
-                x + (x2 - x) * t + o,
+function unlockAudio(event) {
 
-                y + (y2 - y) * t +
-                (r() - 0.5) * w,
+    if (soundToggle.contains(event.target)) {
+        return;
+    }
 
-                0.4 + r() * 1.9,
+    if (
+        soundEnabled &&
+        !videoPlaying &&
+        bgm.paused
+    ) {
+        syncBGM();
+    }
 
-                0.4 + r() * 1.8
+}
 
+document.addEventListener(
+    "touchend",
+    unlockAudio,
+    {passive:true}
+);
+
+document.addEventListener("pointerup", unlockAudio);
+document.addEventListener("click", unlockAudio);
+document.addEventListener("keydown", unlockAudio);
+
+
+/* ==========================================
+   YouTubeとBGMの連動
+========================================== */
+
+function handleVideoState(event) {
+
+    if ([1, 3].includes(event.data)) {
+
+        videoPlaying = true;
+        bgm.pause();
+
+    } else if (
+
+        [0, 2, 5].includes(event.data) ||
+
+        (event.data === -1 && !lastVideoId)
+
+    ) {
+
+        videoPlaying = false;
+        syncBGM();
+
+    }
+
+}
+
+function handleVideoError() {
+
+    videoPlaying = false;
+    syncBGM();
+
+}
+
+function onYouTubeIframeAPIReady() {
+
+    player = new YT.Player("player", {
+
+        height: "100%",
+        width: "100%",
+        videoId: "",
+
+        playerVars: {
+
+            autoplay: 1,
+            controls: 1,
+            disablekb: 0,
+            modestbranding: 1,
+            rel: 0,
+            playsinline: 1
+
+        },
+
+        events: {
+
+            onReady: () => {
+                isPlayerReady = true;
+            },
+
+            onStateChange: handleVideoState,
+
+            onError: handleVideoError,
+
+            onAutoplayBlocked: handleVideoError
+
+        }
+
+    });
+
+}
+
+
+/* ==========================================
+   ランダム動画取得
+========================================== */
+
+async function findRandomVideo() {
+
+    if (introActive) return;
+
+    const btn =
+        document.getElementById("search-btn");
+
+    const msg =
+        document.getElementById("error-msg");
+
+    if (!isPlayerReady) {
+
+        msg.textContent =
+            "プレイヤーを準備しています。少しお待ちください。";
+
+        return;
+
+    }
+
+    btn.disabled = true;
+
+    setSearchLabel("Searching...");
+
+    msg.textContent = "";
+
+    try {
+
+        const url = new URL(WORKER_URL + "/video");
+
+        if (lastVideoId) {
+
+            url.searchParams.set(
+                "exclude",
+                lastVideoId
             );
 
         }
 
-        g.globalAlpha = 1;
+        const response = await fetch(url, {
+            cache: "no-store"
+        });
+
+        if (response.status === 503) {
+
+            msg.textContent =
+                "記憶を収集中です。時間をおいて再度お試しください。";
+
+            return;
+
+        }
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Worker: " + response.status
+            );
+
+        }
+
+        const video = await response.json();
+
+        if (!video.id) {
+
+            throw new Error("Invalid video");
+
+        }
+
+        videoPlaying = true;
+
+        bgm.pause();
+
+        player.loadVideoById(video.id);
+
+        lastVideoId = video.id;
+
+        document.getElementById("video-title")
+            .textContent = video.title;
+
+        document.getElementById("video-stats")
+            .textContent =
+            `収集時の再生回数: ${video.viewCount} 回`;
+
+    } catch (error) {
+
+        msg.textContent =
+            "記憶の取得に失敗しました。時間をおいて再度お試しください。";
+
+        videoPlaying = [1, 3].includes(
+            player.getPlayerState()
+        );
+
+        syncBGM();
+
+        console.error(error);
+
+    } finally {
+
+        btn.disabled = false;
+
+        setSearchLabel("next memories");
 
     }
 
+}
 
-    // ==========================================
-    // 白いクレヨン文字
-    // ==========================================
 
-    function drawLetterRow(
-        g,
+/* ==========================================
+   手描き文字の骨格
+========================================== */
+
+const glyph = {
+
+    A: [
+        [0,1,.45,0,1,1],
+        [.2,.64,.8,.58]
+    ],
+
+    B: [
+        [.1,1,.1,0,.7,.03,.92,.23,.7,.46,.1,.48],
+        [.1,.48,.8,.5,.98,.75,.7,.98,.1,1]
+    ],
+
+    C: [
+        [.95,.1,.5,0,.1,.2,.05,.75,.4,1,.95,.85]
+    ],
+
+    D: [
+        [.1,1,.1,0,.6,.03,.92,.25,.98,.6,.75,.9,.1,1]
+    ],
+
+    E: [
+        [.9,.02,.1,0,.15,1,.95,.92],
+        [.12,.48,.75,.43]
+    ],
+
+    F: [
+        [.15,1,.1,0,.9,.04],
+        [.12,.45,.75,.4]
+    ],
+
+    G: [
+        [.95,.1,.4,0,.05,.3,.1,.8,.5,1,.95,.8,.95,.5,.55,.5]
+    ],
+
+    H: [
+        [.1,0,.05,1],
+        [.9,0,.95,1],
+        [.1,.5,.9,.45]
+    ],
+
+    I: [
+        [.45,0,.5,1]
+    ],
+
+    J: [
+        [.8,0,.8,.8,.55,1,.2,.9,.05,.7]
+    ],
+
+    K: [
+        [.1,0,.1,1],
+        [.95,0,.15,.55,.98,1]
+    ],
+
+    L: [
+        [.2,0,.1,1,.9,.95]
+    ],
+
+    M: [
+        [0,1,.1,0,.5,.65,.9,0,1,1]
+    ],
+
+    N: [
+        [.1,1,.05,0,.9,1,.95,0]
+    ],
+
+    O: [
+        [.45,0,.08,.16,0,.65,.25,.98,.75,.95,.98,.55,.85,.1,.45,0]
+    ],
+
+    P: [
+        [.1,1,.08,0,.7,.02,.94,.23,.8,.48,.12,.5]
+    ],
+
+    Q: [
+        [.45,0,.08,.16,0,.65,.25,.98,.75,.95,.98,.55,.85,.1,.45,0],
+        [.55,.65,1.05,1.1]
+    ],
+
+    R: [
+        [.1,1,.1,0,.8,.02,.94,.27,.65,.48,.1,.48],
+        [.4,.48,.98,1]
+    ],
+
+    S: [
+        [.95,.1,.55,0,.1,.2,.15,.4,.85,.65,.95,.83,.5,1,0,.85]
+    ],
+
+    T: [
+        [0,.02,1,0],
+        [.52,0,.47,1]
+    ],
+
+    U: [
+        [.08,0,.05,.65,.2,.93,.55,1,.9,.8,.95,0]
+    ],
+
+    V: [
+        [0,0,.45,1,1,0]
+    ],
+
+    W: [
+        [0,0,.2,1,.5,.4,.75,1,1,0]
+    ],
+
+    X: [
+        [0,0,1,1],
+        [1,0,0,1]
+    ],
+
+    Y: [
+        [0,0,.5,.5,1,0],
+        [.5,.5,.45,1]
+    ],
+
+    Z: [
+        [0,.05,.95,0,.05,1,1,.94]
+    ],
+
+    ".": [
+        [.5,.95,.52,1]
+    ]
+
+};
+
+
+/* ==========================================
+   クレヨンの粒子描画
+========================================== */
+
+function wax(
+    g,
+    x,
+    y,
+    x2,
+    y2,
+    w,
+    color,
+    r,
+    density = 12
+) {
+
+    const d = Math.hypot(
+        x2 - x,
+        y2 - y
+    );
+
+    const n = Math.max(
+        1,
+        Math.ceil(d * density)
+    );
+
+    g.fillStyle = color;
+
+    for (let i = 0; i < n; i++) {
+
+        const t = r();
+
+        const o = (r() - 0.5) * w;
+
+        g.globalAlpha = 0.1 + r() * 0.6;
+
+        g.fillRect(
+
+            x + (x2 - x) * t + o,
+
+            y + (y2 - y) * t +
+                (r() - 0.5) * w,
+
+            0.4 + r() * 1.9,
+
+            0.4 + r() * 1.8
+
+        );
+
+    }
+
+    g.globalAlpha = 1;
+
+}
+
+
+/* ==========================================
+   手描き文字の生成
+========================================== */
+
+function createLetterRow(
+    W,
+    str,
+    top,
+    h,
+    r,
+    thickness = 1,
+    margin = 12
+) {
+
+    const step = Math.min(
+        h * 0.75,
+        (W - margin) / str.length
+    );
+
+    let x = (W - step * str.length) / 2;
+
+    const letters = [];
+
+    for (const ch of str) {
+
+        const y = top +
+            (r() - 0.5) *
+            Math.min(12, h * 0.25);
+
+        const ww = step *
+            (0.57 + r() * 0.25);
+
+        const hh = h *
+            (0.8 + r() * 0.35);
+
+        const slant = (r() - 0.5) *
+            Math.min(13, step * 0.45);
+
+        const segments = [];
+
+        for (const p of glyph[ch] || []) {
+
+            for (
+                let j = 0;
+                j < p.length - 2;
+                j += 2
+            ) {
+
+                segments.push({
+
+                    x1: p[j] * ww +
+                        p[j + 1] * slant,
+
+                    y1: p[j + 1] * hh,
+
+                    x2: p[j + 2] * ww +
+                        p[j + 3] * slant,
+
+                    y2: p[j + 3] * hh,
+
+                    width: (3 + r() * 3) * thickness,
+
+                    seed: Math.floor(r() * 4294967296)
+
+                });
+
+            }
+
+        }
+
+        letters.push({
+            ch,
+            x,
+            y,
+            segments
+        });
+
+        x += step;
+
+    }
+
+    return letters;
+
+}
+
+function drawLetter(g, letter) {
+
+    for (const s of letter.segments) {
+
+        wax(
+
+            g,
+
+            s.x1,
+            s.y1,
+
+            s.x2,
+            s.y2,
+
+            s.width,
+
+            "#ffffff",
+
+            rng(s.seed)
+
+        );
+
+    }
+
+}
+
+function drawLetterRow(
+    g,
+    W,
+    str,
+    top,
+    h,
+    r,
+    thickness = 1,
+    margin = 12
+) {
+
+    const letters = createLetterRow(
         W,
         str,
         top,
         h,
         r,
-        thickness = 1,
-        margin = 12
-    ) {
+        thickness,
+        margin
+    );
 
-        const step = Math.min(
+    for (const letter of letters) {
 
-            h * 0.75,
+        g.save();
 
-            (W - margin) / str.length
+        g.translate(letter.x, letter.y);
 
+        drawLetter(g, letter);
+
+        g.restore();
+
+    }
+
+}
+
+
+/* ==========================================
+   メインタイトル
+========================================== */
+
+let titleLetters = [];
+
+function lettering(id, rows) {
+
+    const c = document.getElementById(id);
+
+    const W = c.clientWidth;
+    const H = c.clientHeight;
+
+    if (!W || !H) return;
+
+    c.width = W * 2;
+    c.height = H * 2;
+
+    const g = c.getContext("2d");
+
+    const r = rng(892);
+
+    g.scale(2, 2);
+
+    titleLetters = [];
+
+    for (const [str, top, h] of rows) {
+
+        const letters = createLetterRow(
+            W,
+            str,
+            top,
+            h,
+            r
         );
 
-        let x = (W - step * str.length) / 2;
+        titleLetters.push(...letters);
 
-        for (const ch of str) {
+        for (const letter of letters) {
 
-            const y = top +
+            g.save();
 
-                (r() - 0.5) *
+            g.translate(letter.x, letter.y);
 
-                Math.min(12, h * 0.25);
+            drawLetter(g, letter);
 
-            const ww = step *
+            g.restore();
 
-                (0.57 + r() * 0.25);
+        }
 
-            const hh = h *
+    }
 
-                (0.8 + r() * 0.35);
+}
 
-            const slant = (r() - 0.5) *
 
-                Math.min(13, step * 0.45);
+/* ==========================================
+   クレヨンの楕円形
+========================================== */
 
-            for (const p of glyph[ch] || []) {
+function drawRoughOval(g, W, H, r, small) {
+
+    const cx = W / 2;
+    const cy = H / 2;
+
+    const rx = W / 2 - 10;
+    const ry = H / 2 - 10;
+
+    const points = [];
+
+    const count = 100;
+
+    const rotation = -0.045;
+
+    const phase = r() * Math.PI * 2;
+
+    for (let i = 0; i <= count; i++) {
+
+        const t = i / count * Math.PI * 2;
+
+        const distortion =
+            1 +
+            Math.sin(t * 3 + phase) * 0.045 +
+            Math.cos(t * 5 - phase) * 0.025;
+
+        const px =
+            Math.cos(t) * rx * distortion +
+            Math.sin(t * 9 + phase) * 1.5;
+
+        const py =
+            Math.sin(t) * ry * distortion +
+            Math.cos(t * 7) * 1.8;
+
+        const x =
+            cx +
+            px * Math.cos(rotation) -
+            py * Math.sin(rotation);
+
+        const y =
+            cy +
+            px * Math.sin(rotation) +
+            py * Math.cos(rotation);
+
+        points.push([x, y]);
+
+    }
+
+    for (let i = 0; i < points.length - 1; i++) {
+
+        const p = points[i];
+        const q = points[i + 1];
+
+        const pressure =
+            0.6 +
+            Math.abs(
+                Math.sin(i * 0.11 + phase)
+            ) * 0.7;
+
+        const width =
+            (small ? 3.5 : 5) * pressure;
+
+        wax(
+            g,
+            p[0], p[1],
+            q[0], q[1],
+            width,
+            "#ffffff",
+            r,
+            10
+        );
+
+    }
+
+    for (let i = 8; i < 43; i++) {
+
+        const p = points[i];
+        const q = points[i + 1];
+
+        const offset =
+            Math.sin(i * 0.2) * 2.5;
+
+        wax(
+            g,
+            p[0] + offset,
+            p[1] - 2,
+            q[0] + offset,
+            q[1] - 2,
+            small ? 2 : 3,
+            "#ffffff",
+            r,
+            5
+        );
+
+    }
+
+    for (let i = 0; i < 12; i++) {
+
+        const p = points[i];
+        const q = points[i + 1];
+
+        wax(
+            g,
+            p[0] - 2,
+            p[1] + 2,
+            q[0] - 2,
+            q[1] + 2,
+            small ? 2.5 : 3.5,
+            "#ffffff",
+            r,
+            7
+        );
+
+    }
+
+}
+
+
+/* ==========================================
+   クレヨンボタン
+========================================== */
+
+function drawCrayonButton(id, label, small = false) {
+
+    const c = document.getElementById(id);
+
+    const W = c.clientWidth;
+    const H = c.clientHeight;
+
+    if (!W || !H) return;
+
+    c.width = W * 2;
+    c.height = H * 2;
+
+    const g = c.getContext("2d");
+
+    g.scale(2, 2);
+
+    const outlineRandom = rng(
+        small ? 1942 : 562
+    );
+
+    const textRandom = rng(
+        small ? 1092 : 892
+    );
+
+    drawRoughOval(
+        g,
+        W,
+        H,
+        outlineRandom,
+        small
+    );
+
+    const h = small ? 17 : 24;
+
+    const top = (H - h) / 2;
+
+    drawLetterRow(
+        g,
+        W,
+        label,
+        top,
+        h,
+        textRandom,
+        small ? 0.72 : 1,
+        small ? 32 : 40
+    );
+
+}
+
+function setSearchLabel(label) {
+
+    document.getElementById("search-label")
+        .textContent = label;
+
+    drawCrayonButton(
+        "rawbutton",
+        label.toUpperCase(),
+        false
+    );
+
+}
+
+
+/* ==========================================
+   クレヨン背景とオープニング
+========================================== */
+
+const canvas =
+    document.getElementById("crayon-canvas");
+
+const ctx = canvas.getContext("2d");
+
+const introCanvas =
+    document.getElementById("intro-canvas");
+
+const introCtx =
+    introCanvas.getContext("2d");
+
+const pageContent =
+    document.getElementById("page-content");
+
+let frames = [];
+
+let strokes = [];
+
+let worms = [];
+
+let introLetters = [];
+
+let resizeTimer;
+
+let lastFrame = -1;
+
+let lastIntroFrame = -1;
+
+
+/* ==========================================
+   クレヨンの色
+========================================== */
+
+const colors = [
+
+    "#d94136",
+    "#c8a32b",
+    "#436db8",
+    "#649447",
+    "#ad527c",
+    "#d87936",
+    "#8266a9"
+
+];
+
+
+/* ==========================================
+   通常時のクレヨンの形状を生成
+========================================== */
+
+function createStrokes(W, H) {
+
+    const r = rng(721);
+
+    return Array.from(
+
+        {length:32},
+
+        (_, i) => {
+
+            let x = r() * W;
+            let y = r() * H;
+            let a = r() * 6.28;
+
+            const pts = [];
+
+            const len =
+                (100 + r() * 280) *
+                Math.max(W, H) / 650;
+
+            for (let j = 0; j < 110; j++) {
+
+                a +=
+                    (r() - 0.5) * 0.48 +
+                    Math.sin(j * 0.14 + i) * 0.07;
+
+                x += Math.cos(a) * len / 70;
+
+                y += Math.sin(a) * len / 70;
+
+                pts.push([x, y]);
+
+            }
+
+            return {
+
+                pts,
+
+                color: colors[i % colors.length],
+
+                width: 4 + r() * 10
+
+            };
+
+        }
+
+    );
+
+}
+
+
+/* ==========================================
+   芋虫のような動きの設定
+========================================== */
+
+function createWorms(W, H) {
+
+    const r = rng(9371);
+
+    return strokes.map((stroke, i) => {
+
+        const edge = Math.floor(r() * 4);
+
+        const outside =
+            Math.max(W, H) * 0.25;
+
+        let sx;
+        let sy;
+
+        if (edge === 0) {
+
+            sx = -outside;
+            sy = r() * H;
+
+        } else if (edge === 1) {
+
+            sx = W + outside;
+            sy = r() * H;
+
+        } else if (edge === 2) {
+
+            sx = r() * W;
+            sy = -outside;
+
+        } else {
+
+            sx = r() * W;
+            sy = H + outside;
+
+        }
+
+        return {
+
+            ...stroke,
+
+            sx,
+            sy,
+
+            delay: r() * 1.3,
+
+            duration: 3.2 + r() * 1.2,
+
+            phase: r() * Math.PI * 2,
+
+            bend: (r() - 0.5) *
+                Math.min(W, H) * 0.5,
+
+            crawlSpeed: 4.5 + r() * 2.5,
+
+            stretch: 12 + r() * 20,
+
+            wave: 12 + r() * 25,
+
+            seed: 183 + i * 31
+
+        };
+
+    });
+
+}
+
+
+/* ==========================================
+   芋虫の各部分の位置を計算
+
+   頭が先に進み、胴体が後から追いつく。
+   進行方向に対して伸縮と蛇行を加える。
+========================================== */
+
+function wormPoint(worm, j, time, frame) {
+
+    const u =
+        j / (worm.pts.length - 1);
+
+    const raw = clamp(
+
+        (
+            time -
+            worm.delay -
+            u * 0.85
+        ) / worm.duration
+
+    );
+
+    const pulse = Math.sin(
+
+        raw * Math.PI * 9 +
+        worm.phase
+
+    );
+
+    const p = smooth(
+
+        clamp(
+
+            raw +
+            0.042 *
+            pulse *
+            Math.sin(raw * Math.PI)
+
+        )
+
+    );
+
+    const target = worm.pts[j];
+
+    const head = worm.pts[0];
+
+    const dx = head[0] - worm.sx;
+
+    const dy = head[1] - worm.sy;
+
+    const length = Math.hypot(dx, dy) || 1;
+
+    const envelope = Math.sin(p * Math.PI);
+
+    const wave = Math.sin(
+
+        time * worm.crawlSpeed -
+        u * 7 +
+        worm.phase
+
+    );
+
+    const side =
+
+        worm.bend * envelope +
+
+        wave *
+        worm.wave *
+        envelope;
+
+    const stretch =
+
+        Math.sin(
+
+            time * worm.crawlSpeed -
+            u * 5 +
+            worm.phase
+
+        ) *
+
+        worm.stretch *
+
+        envelope;
+
+    const x =
+
+        lerp(worm.sx, target[0], p) -
+
+        dy / length * side +
+
+        dx / length * stretch +
+
+        Math.sin(j * 0.1 + frame * 1.5) * 3;
+
+    const y =
+
+        lerp(worm.sy, target[1], p) +
+
+        dx / length * side +
+
+        dy / length * stretch +
+
+        Math.cos(j * 0.13 + frame) * 3;
+
+    return [x, y];
+
+}
+
+
+/* ==========================================
+   芋虫のように這ってくるクレヨン
+========================================== */
+
+function drawCrawlingWorms(time, frame) {
+
+    ctx.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    for (const worm of worms) {
+
+        if (time < worm.delay) {
+            continue;
+        }
+
+        const r = rng(
+            worm.seed + frame * 17
+        );
+
+        let a = wormPoint(
+            worm,
+            0,
+            time,
+            frame
+        );
+
+        for (
+            let j = 1;
+            j < worm.pts.length;
+            j++
+        ) {
+
+            const b = wormPoint(
+                worm,
+                j,
+                time,
+                frame
+            );
+
+            // 画面外の描画を省略
+
+            const outside =
+
+                (
+                    a[0] < -30 &&
+                    b[0] < -30
+                ) ||
+
+                (
+                    a[0] > canvas.width + 30 &&
+                    b[0] > canvas.width + 30
+                ) ||
+
+                (
+                    a[1] < -30 &&
+                    b[1] < -30
+                ) ||
+
+                (
+                    a[1] > canvas.height + 30 &&
+                    b[1] > canvas.height + 30
+                );
+
+            if (!outside) {
+
+                wax(
+
+                    ctx,
+
+                    a[0], a[1],
+
+                    b[0], b[1],
+
+                    worm.width,
+
+                    worm.color,
+
+                    r,
+
+                    7
+
+                );
+
+            }
+
+            a = b;
+
+        }
+
+    }
+
+}
+
+
+/* ==========================================
+   通常時の背景フレーム
+========================================== */
+
+function createBackgroundFrames(W, H) {
+
+    return Array.from(
+
+        {length:5},
+
+        (_, f) => {
+
+            const b =
+                document.createElement("canvas");
+
+            b.width = W;
+            b.height = H;
+
+            const q = b.getContext("2d");
+
+            const rr = rng(183 + f * 17);
+
+            for (const s of strokes) {
 
                 for (
                     let j = 0;
-                    j < p.length - 2;
-                    j += 2
+                    j < s.pts.length - 1;
+                    j++
                 ) {
+
+                    const p = s.pts[j];
+
+                    const v = s.pts[j + 1];
+
+                    const dx =
+                        Math.sin(j * 0.1 + f * 1.5) * 3;
+
+                    const dy =
+                        Math.cos(j * 0.13 + f) * 3;
 
                     wax(
 
-                        g,
+                        q,
 
-                        x + p[j] * ww +
-                        p[j + 1] * slant,
+                        p[0] + dx,
+                        p[1] + dy,
 
-                        y + p[j + 1] * hh,
+                        v[0] + dx,
+                        v[1] + dy,
 
-                        x + p[j + 2] * ww +
-                        p[j + 3] * slant,
+                        s.width,
 
-                        y + p[j + 3] * hh,
+                        s.color,
 
-                        (3 + r() * 3) * thickness,
+                        rr,
 
-                        "#fff",
-
-                        r
+                        9
 
                     );
 
@@ -1824,564 +2400,355 @@
 
             }
 
-            x += step;
+            return b;
 
         }
 
-    }
+    );
 
+}
 
-    // ==========================================
-    // メインタイトルの描画
-    // ==========================================
 
-    function lettering(id, rows) {
+/* ==========================================
+   タイトル文字の出発位置
 
-        const c = document.getElementById(id);
+   一文字ずつランダムな方向から出現する。
+========================================== */
 
-        const W = c.clientWidth;
-        const H = c.clientHeight;
+function createIntroLetters() {
 
-        if (!W || !H) return;
+    const r = rng(91823);
 
-        c.width = W * 2;
-        c.height = H * 2;
+    const W = window.innerWidth;
+    const H = window.innerHeight;
 
-        const g = c.getContext("2d");
+    return titleLetters.map((letter) => {
 
-        const r = rng(892);
+        const angle = r() * Math.PI * 2;
 
-        g.scale(2, 2);
+        const distance =
 
-        for (const [str, top, h] of rows) {
+            Math.max(W, H) *
 
-            drawLetterRow(
-                g,
-                W,
-                str,
-                top,
-                h,
-                r
-            );
+            (0.45 + r() * 0.7);
 
-        }
+        return {
 
-    }
+            ...letter,
 
+            offsetX: Math.cos(angle) * distance,
 
-    // ==========================================
-    // クレヨンの楕円形の囲い
-    // ==========================================
+            offsetY: Math.sin(angle) * distance,
 
-    function drawRoughOval(g, W, H, r, small) {
+            rotation: (r() - 0.5) * 8,
 
-        const cx = W / 2;
-        const cy = H / 2;
+            delay: 2.1 + r() * 1.6,
 
-        const rx = W / 2 - 10;
-        const ry = H / 2 - 10;
+            duration: 1.65 + r() * 0.45,
 
-        const points = [];
+            phase: r() * Math.PI * 2,
 
-        const count = 100;
+            shake: 8 + r() * 15
 
-        const rotation = -0.045;
-
-        const phase = r() * Math.PI * 2;
-
-
-        // 不規則な歪み
-
-        for (let i = 0; i <= count; i++) {
-
-            const t = i / count * Math.PI * 2;
-
-            const distortion =
-
-                1 +
-
-                Math.sin(t * 3 + phase) * 0.045 +
-
-                Math.cos(t * 5 - phase) * 0.025;
-
-            const px =
-
-                Math.cos(t) * rx * distortion +
-
-                Math.sin(t * 9 + phase) * 1.5;
-
-            const py =
-
-                Math.sin(t) * ry * distortion +
-
-                Math.cos(t * 7) * 1.8;
-
-            const x = cx +
-
-                px * Math.cos(rotation) -
-
-                py * Math.sin(rotation);
-
-            const y = cy +
-
-                px * Math.sin(rotation) +
-
-                py * Math.cos(rotation);
-
-            points.push([x, y]);
-
-        }
-
-
-        // メインのクレヨン線
-
-        for (let i = 0; i < points.length - 1; i++) {
-
-            const p = points[i];
-
-            const q = points[i + 1];
-
-            const pressure =
-
-                0.6 +
-
-                Math.abs(
-                    Math.sin(i * 0.11 + phase)
-                ) * 0.7;
-
-            const width =
-
-                (small ? 3.5 : 5) * pressure;
-
-            wax(
-
-                g,
-
-                p[0],
-                p[1],
-
-                q[0],
-                q[1],
-
-                width,
-
-                "#ffffff",
-
-                r,
-
-                10
-
-            );
-
-        }
-
-
-        // 描き直した跡
-
-        for (let i = 8; i < 43; i++) {
-
-            const p = points[i];
-
-            const q = points[i + 1];
-
-            const offset =
-
-                Math.sin(i * 0.2) * 2.5;
-
-            wax(
-
-                g,
-
-                p[0] + offset,
-                p[1] - 2,
-
-                q[0] + offset,
-                q[1] - 2,
-
-                small ? 2 : 3,
-
-                "#ffffff",
-
-                r,
-
-                5
-
-            );
-
-        }
-
-
-        // 始点と終点が重なった跡
-
-        for (let i = 0; i < 12; i++) {
-
-            const p = points[i];
-
-            const q = points[i + 1];
-
-            wax(
-
-                g,
-
-                p[0] - 2,
-                p[1] + 2,
-
-                q[0] - 2,
-                q[1] + 2,
-
-                small ? 2.5 : 3.5,
-
-                "#ffffff",
-
-                r,
-
-                7
-
-            );
-
-        }
-
-    }
-
-
-    // ==========================================
-    // クレヨンボタンの描画
-    // ==========================================
-
-    function drawCrayonButton(id, label, small = false) {
-
-        const c = document.getElementById(id);
-
-        const W = c.clientWidth;
-        const H = c.clientHeight;
-
-        if (!W || !H) return;
-
-        c.width = W * 2;
-        c.height = H * 2;
-
-        const g = c.getContext("2d");
-
-        g.scale(2, 2);
-
-        const outlineRandom = rng(
-            small ? 1942 : 562
-        );
-
-        const textRandom = rng(
-            small ? 1092 : 892
-        );
-
-        drawRoughOval(
-
-            g,
-
-            W,
-            H,
-
-            outlineRandom,
-
-            small
-
-        );
-
-        const h = small ? 17 : 24;
-
-        const top = (H - h) / 2;
-
-        drawLetterRow(
-
-            g,
-
-            W,
-
-            label,
-
-            top,
-
-            h,
-
-            textRandom,
-
-            small ? 0.72 : 1,
-
-            small ? 32 : 40
-
-        );
-
-    }
-
-
-    function setSearchLabel(label) {
-
-        document.getElementById("search-label")
-            .textContent = label;
-
-        drawCrayonButton(
-
-            "rawbutton",
-
-            label.toUpperCase(),
-
-            false
-
-        );
-
-    }
-
-
-    // ==========================================
-    // 背景クレヨンアニメーション
-    // ==========================================
-
-    const canvas =
-        document.getElementById("crayon-canvas");
-
-    const ctx = canvas.getContext("2d");
-
-    let frames = [];
-
-    let resizeTimer;
-
-    let lastFrame = -1;
-
-
-    function setup() {
-
-        const scale = Math.min(
-
-            1,
-
-            1280 / Math.max(innerWidth, innerHeight)
-
-        );
-
-        const W = Math.max(
-
-            1,
-
-            Math.round(innerWidth * scale)
-
-        );
-
-        const H = Math.max(
-
-            1,
-
-            Math.round(innerHeight * scale)
-
-        );
-
-        canvas.width = W;
-
-        canvas.height = H;
-
-        const r = rng(721);
-
-
-        // クレヨンの色
-
-        const colors = [
-
-            "#d94136",
-            "#c8a32b",
-            "#436db8",
-            "#649447",
-            "#ad527c",
-            "#d87936",
-            "#8266a9"
-
-        ];
-
-
-        // 不規則な手描きの線
-
-        const strokes = Array.from(
-
-            { length: 32 },
-
-            (_, i) => {
-
-                let x = r() * W;
-
-                let y = r() * H;
-
-                let a = r() * 6.28;
-
-                const pts = [];
-
-                const len =
-
-                    (100 + r() * 280) *
-
-                    Math.max(W, H) / 650;
-
-                for (let j = 0; j < 110; j++) {
-
-                    a +=
-
-                        (r() - 0.5) * 0.48 +
-
-                        Math.sin(j * 0.14 + i) * 0.07;
-
-                    x += Math.cos(a) * len / 70;
-
-                    y += Math.sin(a) * len / 70;
-
-                    pts.push([x, y]);
-
-                }
-
-                return {
-
-                    pts,
-
-                    color: colors[i % colors.length],
-
-                    width: 4 + r() * 10
-
-                };
-
-            }
-
-        );
-
-
-        // 5枚の手描きフレーム
-
-        frames = Array.from(
-
-            { length: 5 },
-
-            (_, f) => {
-
-                const b = document.createElement("canvas");
-
-                b.width = W;
-
-                b.height = H;
-
-                const q = b.getContext("2d");
-
-                const rr = rng(183 + f * 17);
-
-                for (const s of strokes) {
-
-                    for (
-
-                        let j = 0;
-
-                        j < s.pts.length - 1;
-
-                        j++
-
-                    ) {
-
-                        const p = s.pts[j];
-
-                        const v = s.pts[j + 1];
-
-                        const dx =
-
-                            Math.sin(j * 0.1 + f * 1.5) * 3;
-
-                        const dy =
-
-                            Math.cos(j * 0.13 + f) * 3;
-
-                        wax(
-
-                            q,
-
-                            p[0] + dx,
-                            p[1] + dy,
-
-                            v[0] + dx,
-                            v[1] + dy,
-
-                            s.width,
-
-                            s.color,
-
-                            rr,
-
-                            9
-
-                        );
-
-                    }
-
-                }
-
-                return b;
-
-            }
-
-        );
-
-
-        // メインタイトル
-        // 正しいスペル：OPERATOR
-
-        lettering("rawtitle", [
-
-            ["LIFE ZAP", 6, 43],
-
-            ["OPERATOR", 62, 43]
-
-        ]);
-
-
-        // next memoriesボタン
-
-        setSearchLabel(
-
-            document.getElementById("search-label")
-                .textContent.trim()
-
-        );
-
-
-        // soundボタン
-
-        updateSoundButton();
-
-        lastFrame = -1;
-
-    }
-
-
-    // ==========================================
-    // 初期描画とBGM自動再生
-    // ==========================================
-
-    setup();
-
-    syncBGM();
-
-
-    // ==========================================
-    // ウィンドウサイズ変更
-    // ==========================================
-
-    window.addEventListener("resize", () => {
-
-        clearTimeout(resizeTimer);
-
-        resizeTimer = setTimeout(setup, 180);
+        };
 
     });
 
+}
 
-    // ==========================================
-    // クレヨンアニメーション再生
-    // ==========================================
 
-    function animate(t) {
+/* ==========================================
+   タイトルの集合アニメーション
+========================================== */
 
-        const f = Math.floor(t / 125) % 5;
+function drawIntroLetters(time) {
 
-        if (f !== lastFrame && frames[f]) {
+    const W = window.innerWidth;
+
+    const H = window.innerHeight;
+
+    const ratio = Math.min(
+        window.devicePixelRatio || 1,
+        2
+    );
+
+    introCtx.setTransform(
+        ratio, 0,
+        0, ratio,
+        0, 0
+    );
+
+    introCtx.clearRect(0, 0, W, H);
+
+    const titleRect =
+        document.getElementById("rawtitle")
+            .getBoundingClientRect();
+
+    for (const letter of introLetters) {
+
+        if (time < letter.delay) {
+            continue;
+        }
+
+        const raw = clamp(
+
+            (time - letter.delay) /
+            letter.duration
+
+        );
+
+        const p = smooth(raw);
+
+        const remaining = 1 - p;
+
+        const shakeX =
+
+            Math.sin(
+                time * 49 + letter.phase
+            ) *
+
+            letter.shake *
+
+            remaining;
+
+        const shakeY =
+
+            Math.cos(
+                time * 37 + letter.phase
+            ) *
+
+            letter.shake *
+
+            remaining * 0.5;
+
+        const x =
+
+            titleRect.left +
+
+            letter.x +
+
+            letter.offsetX * remaining +
+
+            shakeX;
+
+        const y =
+
+            titleRect.top +
+
+            letter.y +
+
+            letter.offsetY * remaining +
+
+            shakeY;
+
+        const rotation =
+
+            letter.rotation * remaining +
+
+            Math.sin(
+                time * 27 + letter.phase
+            ) *
+
+            remaining * 0.25;
+
+        introCtx.save();
+
+        introCtx.translate(x, y);
+
+        introCtx.rotate(rotation);
+
+        drawLetter(introCtx, letter);
+
+        introCtx.restore();
+
+    }
+
+}
+
+
+/* ==========================================
+   オープニング終了
+========================================== */
+
+function revealPage() {
+
+    if (pageRevealed) return;
+
+    pageRevealed = true;
+
+    document.body.classList.remove(
+        "intro-running"
+    );
+
+    // 集合した文字を通常のタイトルに切り替える
+
+    introCanvas.classList.add("finished");
+
+    pageContent.style.transform =
+        "translateY(0px)";
+
+    daylightLayer.style.opacity = "1";
+
+}
+
+function finishIntro() {
+
+    introActive = false;
+
+    introProgress = 1;
+
+    revealPage();
+
+    pageContent.removeAttribute("inert");
+
+    introCtx.clearRect(
+        0,
+        0,
+        introCanvas.width,
+        introCanvas.height
+    );
+
+    daylightLayer.style.opacity = "1";
+
+    lastFrame = -1;
+
+}
+
+
+/* ==========================================
+   初期描画・画面サイズへの対応
+========================================== */
+
+function setup() {
+
+    const scale = Math.min(
+
+        1,
+
+        1280 /
+        Math.max(innerWidth, innerHeight)
+
+    );
+
+    const W = Math.max(
+
+        1,
+
+        Math.round(innerWidth * scale)
+
+    );
+
+    const H = Math.max(
+
+        1,
+
+        Math.round(innerHeight * scale)
+
+    );
+
+    canvas.width = W;
+
+    canvas.height = H;
+
+    const ratio = Math.min(
+        window.devicePixelRatio || 1,
+        2
+    );
+
+    introCanvas.width =
+        Math.round(innerWidth * ratio);
+
+    introCanvas.height =
+        Math.round(innerHeight * ratio);
+
+    strokes = createStrokes(W, H);
+
+    worms = createWorms(W, H);
+
+    frames = createBackgroundFrames(W, H);
+
+    lettering("rawtitle", [
+
+        ["LIFE ZAP", 6, 43],
+
+        ["OPERATOR", 62, 43]
+
+    ]);
+
+    introLetters = createIntroLetters();
+
+    setSearchLabel(
+
+        document.getElementById("search-label")
+            .textContent.trim()
+
+    );
+
+    updateSoundButton();
+
+    lastFrame = -1;
+
+    lastIntroFrame = -1;
+
+}
+
+
+/* ==========================================
+   オープニングアニメーションの進行
+========================================== */
+
+function animateIntro(now) {
+
+    if (introStart === null) {
+
+        introStart = now;
+
+    }
+
+    const time =
+        (now - introStart) / 1000;
+
+    introProgress =
+        clamp(time / INTRO_DURATION);
+
+    // 毎秒10コマのカタコトした動き
+
+    const frameNumber =
+        Math.floor(time * INTRO_FPS);
+
+    const steppedTime =
+        frameNumber / INTRO_FPS;
+
+    const backgroundFrame =
+        Math.floor(time * 8) % 5;
+
+
+    // 光が徐々に差し込む
+
+    daylightLayer.style.opacity = String(
+
+        smooth(time / 3.8)
+
+    );
+
+
+    // 芋虫のようなクレヨンの集合
+
+    if (frameNumber !== lastIntroFrame) {
+
+        if (time < 6.1) {
+
+            drawCrawlingWorms(
+
+                steppedTime,
+
+                backgroundFrame
+
+            );
+
+        } else {
+
+            // 集合後は通常の背景に移行
 
             ctx.clearRect(
 
@@ -2393,17 +2760,150 @@
 
             );
 
-            ctx.drawImage(frames[f], 0, 0);
+            if (frames[backgroundFrame]) {
 
-            lastFrame = f;
+                ctx.drawImage(
+
+                    frames[backgroundFrame],
+
+                    0,
+                    0
+
+                );
+
+            }
 
         }
 
-        requestAnimationFrame(animate);
+
+        // タイトル文字の集合
+
+        if (!pageRevealed) {
+
+            drawIntroLetters(steppedTime);
+
+        }
+
+        lastIntroFrame = frameNumber;
+
+    }
+
+
+    // 5.8秒から通常ページを表示
+
+    if (time >= 5.8 && !pageRevealed) {
+
+        revealPage();
+
+    }
+
+
+    // 7秒でオープニング終了
+
+    if (time >= INTRO_DURATION) {
+
+        finishIntro();
+
+    }
+
+}
+
+
+/* ==========================================
+   通常のクレヨンアニメーション
+========================================== */
+
+function animateNormal(now) {
+
+    const f = REDUCED_MOTION
+
+        ? 0
+
+        : Math.floor(now / 125) % 5;
+
+    if (f !== lastFrame && frames[f]) {
+
+        ctx.clearRect(
+
+            0,
+            0,
+
+            canvas.width,
+            canvas.height
+
+        );
+
+        ctx.drawImage(
+
+            frames[f],
+
+            0,
+            0
+
+        );
+
+        lastFrame = f;
+
+    }
+
+}
+
+
+/* ==========================================
+   メインアニメーションループ
+========================================== */
+
+function animate(now) {
+
+    if (introActive) {
+
+        animateIntro(now);
+
+    } else {
+
+        animateNormal(now);
 
     }
 
     requestAnimationFrame(animate);
+
+}
+
+
+/* ==========================================
+   起動
+========================================== */
+
+setup();
+
+if (REDUCED_MOTION) {
+
+    finishIntro();
+
+}
+
+syncBGM();
+
+requestAnimationFrame(animate);
+
+
+/* ==========================================
+   ウィンドウサイズ変更
+========================================== */
+
+window.addEventListener("resize", () => {
+
+    clearTimeout(resizeTimer);
+
+    resizeTimer = setTimeout(
+
+        setup,
+
+        180
+
+    );
+
+});
 
 </script>
 
