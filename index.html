@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>life zap operator</title>
+<title>LIFE ZAP OPERATOR</title>
 
 <style>
 
@@ -89,7 +88,7 @@ body.intro-running {
     pointer-events: none;
     z-index: 0;
 
-    --light-color: 90, 125, 205;
+    --light-color: 90,125,205;
     --light-strength: .36;
     --light-x: 85%;
     --light-y: 0%;
@@ -102,9 +101,9 @@ body.intro-running {
 
     background: radial-gradient(
         ellipse at var(--light-x) var(--light-y),
-        rgba(var(--light-color), var(--light-strength)) 0%,
-        rgba(var(--light-color), calc(var(--light-strength)*.55)) 23%,
-        rgba(var(--light-color), calc(var(--light-strength)*.16)) 48%,
+        rgba(var(--light-color),var(--light-strength)) 0%,
+        rgba(var(--light-color),calc(var(--light-strength)*.55)) 23%,
+        rgba(var(--light-color),calc(var(--light-strength)*.16)) 48%,
         transparent 75%
     );
 
@@ -118,9 +117,9 @@ body.intro-running {
     background: linear-gradient(
         var(--light-angle),
         transparent 10%,
-        rgba(var(--light-color), calc(var(--light-strength)*.04)) 20%,
-        rgba(var(--light-color), calc(var(--light-strength)*.28)) 31%,
-        rgba(var(--light-color), calc(var(--light-strength)*.12)) 43%,
+        rgba(var(--light-color),calc(var(--light-strength)*.04)) 20%,
+        rgba(var(--light-color),calc(var(--light-strength)*.28)) 31%,
+        rgba(var(--light-color),calc(var(--light-strength)*.12)) 43%,
         transparent 65%
     );
 
@@ -134,7 +133,7 @@ body.intro-running {
 
     background: radial-gradient(
         ellipse at var(--light-x) 25%,
-        rgba(var(--light-color), calc(var(--light-strength)*.15)),
+        rgba(var(--light-color),calc(var(--light-strength)*.15)),
         transparent 65%
     );
 
@@ -146,7 +145,6 @@ body.intro-running {
         opacity: .85;
         transform: scale(1);
     }
-
     to {
         opacity: 1;
         transform: scale(1.06);
@@ -158,7 +156,6 @@ body.intro-running {
         opacity: .65;
         transform: translate(-1%,-1%) rotate(-1deg);
     }
-
     to {
         opacity: 1;
         transform: translate(2%,1%) rotate(1deg);
@@ -343,7 +340,7 @@ button:focus-visible {
     pointer-events: none;
 }
 
-/* 説明文 */
+/* 折りたたみ式説明文 */
 
 .description-panel {
     width: 100%;
@@ -414,7 +411,6 @@ button:focus-visible {
         opacity: 0;
         transform: translateY(-5px);
     }
-
     to {
         opacity: 1;
         transform: translateY(0);
@@ -479,7 +475,6 @@ button:focus-visible {
 
 .logo-tagline {
     width: 100%;
-    font-family: "ＭＳ Ｐゴシック", "MS PGothic", "Osaka", sans-serif;
     font-size: .95rem;
     color: #fff;
     margin: 0;
@@ -487,6 +482,42 @@ button:focus-visible {
     letter-spacing: 1px;
     font-weight: normal;
     text-align: center;
+}
+
+/* Instagram */
+
+.instagram-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 25px;
+    color: #fff;
+    text-decoration: none;
+    font-size: .8rem;
+    font-weight: normal;
+    letter-spacing: 1px;
+    transition: opacity .2s, transform .2s;
+}
+
+.instagram-link svg {
+    width: 30px;
+    height: 30px;
+}
+
+.instagram-link:hover {
+    opacity: .6;
+    transform: rotate(-3deg);
+}
+
+.instagram-link:active {
+    transform: scale(.95);
+}
+
+.instagram-link:focus-visible {
+    outline: 1px dashed #fff;
+    outline-offset: 6px;
 }
 
 /* クレヨン背景 */
@@ -538,9 +569,30 @@ button:focus-visible {
         font-size: .9rem;
     }
 
-    #light-rays {
-        filter: blur(15px);
+    .instagram-link {
+        margin-top: 20px;
+        font-size: .75rem;
     }
+
+    .instagram-link svg {
+        width: 26px;
+        height: 26px;
+    }
+
+    #light-rays {
+        filter: blur(12px);
+    }
+}
+
+/* スマホでの光の描画負荷を軽減 */
+
+body.mobile-mode #light-rays {
+    filter: blur(12px);
+}
+
+body.mobile-mode #ambient-light,
+body.mobile-mode #light-haze {
+    animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -591,9 +643,7 @@ button:focus-visible {
 </button>
 
 <canvas id="crayon-canvas" aria-hidden="true"></canvas>
-
 <canvas id="memory-canvas" aria-hidden="true"></canvas>
-
 <canvas id="intro-canvas" aria-hidden="true"></canvas>
 
 <div class="container">
@@ -601,7 +651,7 @@ button:focus-visible {
     <h1 class="site-title">
 
         <span class="sr-only">
-            life zap operator
+            LIFE ZAP OPERATOR
         </span>
 
         <canvas id="rawtitle" aria-hidden="true"></canvas>
@@ -630,12 +680,12 @@ button:focus-visible {
 
             <div
                 id="video-title"
-                style="font-weight:bold; font-size:1.1rem;">
+                style="font-weight:bold;font-size:1.1rem;">
             </div>
 
             <div
                 id="video-stats"
-                style="color:#aaa; margin-top:5px; font-size:.9rem;">
+                style="color:#aaa;margin-top:5px;font-size:.9rem;">
             </div>
 
         </div>
@@ -653,7 +703,7 @@ button:focus-visible {
         <div
             id="error-msg"
             role="status"
-            style="color:#ff6b6b; margin-bottom:15px;">
+            style="color:#ff6b6b;margin-bottom:15px;">
         </div>
 
         <details class="description-panel">
@@ -685,7 +735,7 @@ button:focus-visible {
                 </p>
 
                 <div class="section-subheading">
-                    ■ Life Zap Operator ご利用上の制限と警告
+                    ■ LIFE ZAP OPERATOR ご利用上の制限と警告
                 </div>
 
                 <p>
@@ -726,6 +776,47 @@ button:focus-visible {
                     暗渠ネットワークは、安全です。
                 </div>
 
+                <a
+                    class="instagram-link"
+                    href="https://www.instagram.com/ankyo_network/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="暗渠ネットワークのInstagram">
+
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="30"
+                        height="30"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true">
+
+                        <rect
+                            x="2"
+                            y="2"
+                            width="20"
+                            height="20"
+                            rx="5"/>
+
+                        <circle cx="12" cy="12" r="4.5"/>
+
+                        <circle
+                            cx="17.5"
+                            cy="6.5"
+                            r="1"
+                            fill="currentColor"
+                            stroke="none"/>
+
+                    </svg>
+
+                    <span>@ankyo_network</span>
+
+                </a>
+
             </div>
 
         </footer>
@@ -737,56 +828,102 @@ button:focus-visible {
 <script>
 
 /* ==========================================
-   基本設定
+   基本設定・スマートフォン判定
 ========================================== */
 
 const WORKER_URL =
     "https://life-zap-operater.nachi-71000.workers.dev";
 
-const INTRO_DURATION = 11.0;
+const IS_MOBILE =
+    /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (
+        navigator.maxTouchPoints > 0 &&
+        window.matchMedia("(pointer: coarse)").matches
+    );
 
-const INTRO_FPS = 10;
-
-const MEMORY_COUNT = 40;
-
-// 写真の束の大きさ
-const MEMORY_SIZE = 0.52;
-
-// 写真の不揃いな位置
-const MEMORY_OFFSET_X = 0.26;
-const MEMORY_OFFSET_Y = 0.24;
-
-// 写真の傾き
-const MEMORY_ROTATION = 0.24;
-
-// 写真の透明度
-const MEMORY_OPACITY = 0.96;
-
-// 写真が積み重なる時間
-const MEMORY_START = 1.7;
-const MEMORY_END = 7.5;
-
-// 写真の束が消える時間
-const MEMORY_FADE_START = 7.6;
-const MEMORY_FADE_END = 9.0;
-
-// 写真が着地するまでの時間
-const MEMORY_SETTLE_DURATION = 0.38;
-
-const DEBUG_HOUR = null;
-
-const LIGHT_INTENSITY = 1.0;
+if (IS_MOBILE) {
+    document.body.classList.add("mobile-mode");
+}
 
 const REDUCED_MOTION = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
 ).matches;
 
+// オープニングの長さ
+
+const INTRO_DURATION = 11.0;
+
+const INTRO_FPS = 10;
+
+// PCとスマホで画像枚数を変更
+
+const MEMORY_COUNT = IS_MOBILE ? 24 : 40;
+
+// スマホでは低画質のサムネイルを使用
+
+const THUMBNAIL_QUALITY = IS_MOBILE
+    ? "default.jpg"
+    : "mqdefault.jpg";
+
+// 画像の描画頻度
+
+const MEMORY_FPS = IS_MOBILE ? 20 : 30;
+
+// 同時に読み込む画像の枚数
+
+const IMAGE_CONCURRENCY = IS_MOBILE ? 4 : 8;
+
+// スマホのクレヨン粒子密度
+
+const PARTICLE_DENSITY = IS_MOBILE ? .45 : 1;
+
+// Canvasの解像度上限
+
+const BACKGROUND_LIMIT = IS_MOBILE ? 720 : 1280;
+
+const DRAW_RATIO = IS_MOBILE
+    ? 1
+    : Math.min(window.devicePixelRatio || 1, 2);
+
+// 写真の束の大きさ
+
+const MEMORY_SIZE = .52;
+
+// 写真の位置のずれ
+
+const MEMORY_OFFSET_X = .26;
+const MEMORY_OFFSET_Y = .24;
+
+// 写真の傾き
+
+const MEMORY_ROTATION = .24;
+
+// 写真の透明度
+
+const MEMORY_OPACITY = .96;
+
+// 写真が積み重なる時間
+
+const MEMORY_START = 1.7;
+const MEMORY_END = 7.5;
+
+// 写真の束が消える時間
+
+const MEMORY_FADE_START = 7.6;
+const MEMORY_FADE_END = 9.0;
+
+// 写真の着地時間
+
+const MEMORY_SETTLE_DURATION = .38;
+
+// 時間帯のテスト設定
+
+const DEBUG_HOUR = null;
+
+const LIGHT_INTENSITY = 1.0;
+
 let introActive = !REDUCED_MOTION;
-
 let introStart = null;
-
-let introProgress = introActive ? 0 : 1;
-
 let pageRevealed = false;
 
 
@@ -808,17 +945,13 @@ function smooth(v) {
 }
 
 function rng(seed) {
-
     return () => {
-
         seed = (
-            Math.imul(seed, 1664525) + 1013904223
+            Math.imul(seed,1664525) + 1013904223
         ) >>> 0;
 
         return seed / 4294967296;
-
     };
-
 }
 
 
@@ -872,9 +1005,7 @@ const lightTimeline = [
 function getCurrentHour() {
 
     if (DEBUG_HOUR !== null) {
-
         return ((DEBUG_HOUR % 24) + 24) % 24;
-
     }
 
     const now = new Date();
@@ -882,10 +1013,8 @@ function getCurrentHour() {
     return (
         now.getHours() +
         now.getMinutes() / 60 +
-        now.getSeconds() / 3600 +
-        now.getMilliseconds() / 3600000
+        now.getSeconds() / 3600
     );
-
 }
 
 function getLightState(hour) {
@@ -899,14 +1028,10 @@ function getLightState(hour) {
             hour >= lightTimeline[i].hour &&
             hour < lightTimeline[i + 1].hour
         ) {
-
             start = lightTimeline[i];
             end = lightTimeline[i + 1];
-
             break;
-
         }
-
     }
 
     const p = clamp(
@@ -917,21 +1042,20 @@ function getLightState(hour) {
     return {
 
         color: start.color.map(
-            (v, i) => Math.round(
-                lerp(v, end.color[i], p)
+            (v,i) => Math.round(
+                lerp(v,end.color[i],p)
             )
         ),
 
-        strength: lerp(start.strength, end.strength, p),
+        strength: lerp(start.strength,end.strength,p),
 
-        x: lerp(start.x, end.x, p),
+        x: lerp(start.x,end.x,p),
 
-        y: lerp(start.y, end.y, p),
+        y: lerp(start.y,end.y,p),
 
-        angle: lerp(start.angle, end.angle, p)
+        angle: lerp(start.angle,end.angle,p)
 
     };
-
 }
 
 function updateDaylight() {
@@ -954,40 +1078,41 @@ function updateDaylight() {
 
     daylightLayer.style.setProperty(
         "--light-x",
-        light.x.toFixed(3) + "%"
+        light.x + "%"
     );
 
     daylightLayer.style.setProperty(
         "--light-y",
-        light.y.toFixed(3) + "%"
+        light.y + "%"
     );
 
     daylightLayer.style.setProperty(
         "--light-angle",
-        light.angle.toFixed(3) + "deg"
+        light.angle + "deg"
     );
-
 }
 
 updateDaylight();
 
-daylightLayer.style.opacity = introActive ? "0" : "1";
+daylightLayer.style.opacity =
+    introActive ? "0" : "1";
 
-setInterval(updateDaylight, 1000);
+// 光の更新頻度もスマホでは軽減
+
+setInterval(
+    updateDaylight,
+    IS_MOBILE ? 15000 : 1000
+);
 
 document.addEventListener("visibilitychange", () => {
-
-    if (!document.hidden) {
-        updateDaylight();
-    }
-
+    if (!document.hidden) updateDaylight();
 });
 
-window.addEventListener("pageshow", updateDaylight);
+window.addEventListener("pageshow",updateDaylight);
 
 
 /* ==========================================
-   記憶の画像を取得
+   記憶の画像・軽量読み込み
 ========================================== */
 
 const memoryCanvas =
@@ -996,35 +1121,133 @@ const memoryCanvas =
 const memoryCtx =
     memoryCanvas.getContext("2d");
 
-let memoryImages = [];
-
-let memoryController = null;
-
-let memoryScale = 1;
-
-let memoryWidth = 0;
-
-let memoryHeight = 0;
-
-let lastMemoryFrame = -1;
-
-// 積み重なった写真を保存する裏側のCanvas
-
 const stackCanvas =
     document.createElement("canvas");
 
 const stackCtx =
     stackCanvas.getContext("2d");
 
+let memoryImages = [];
 let settledMemories = [];
-
 let activeMemories = [];
+
+let memoryController = null;
+
+let memoryScale = 1;
+let memoryWidth = 0;
+let memoryHeight = 0;
+
+let lastMemoryFrame = -1;
 
 let nextMemoryTime = MEMORY_START;
 
 let memoryInterval =
     (MEMORY_END - MEMORY_START) / MEMORY_COUNT;
 
+function createMemoryFragment(memory,index) {
+
+    return {
+
+        id: memory.id,
+
+        index,
+
+        image: null,
+
+        ready: false,
+
+        failed: false,
+
+        used: false,
+
+        offsetX:
+            (Math.random() - .5) * MEMORY_OFFSET_X,
+
+        offsetY:
+            (Math.random() - .5) * MEMORY_OFFSET_Y,
+
+        rotation:
+            (Math.random() - .5) * MEMORY_ROTATION,
+
+        size:
+            .94 + Math.random() * .12,
+
+        entryX:
+            (Math.random() - .5) * .24,
+
+        entryY:
+            (Math.random() - .5) * .24,
+
+        entryRotation:
+            (Math.random() - .5) * .18,
+
+        startTime: 0
+
+    };
+}
+
+/* 画像を一度に大量読み込みしない */
+
+function loadMemoryImage(fragment) {
+
+    return new Promise(resolve => {
+
+        if (!introActive) {
+            resolve();
+            return;
+        }
+
+        const img = new Image();
+
+        fragment.image = img;
+
+        img.decoding = "async";
+
+        img.referrerPolicy = "no-referrer";
+
+        let completed = false;
+
+        function complete(success) {
+
+            if (completed) return;
+
+            completed = true;
+
+            clearTimeout(timeout);
+
+            fragment.ready =
+                success && introActive;
+
+            fragment.failed = !success;
+
+            img.onload = null;
+            img.onerror = null;
+
+            resolve();
+        }
+
+        const timeout = setTimeout(() => {
+            complete(false);
+            img.removeAttribute("src");
+        },4000);
+
+        img.onload = () => {
+
+            complete(
+                img.naturalWidth >= 120 &&
+                img.naturalHeight >= 60
+            );
+        };
+
+        img.onerror = () => complete(false);
+
+        img.src =
+            "https://i.ytimg.com/vi/" +
+            fragment.id +
+            "/" +
+            THUMBNAIL_QUALITY;
+    });
+}
 
 async function loadOpeningMemories() {
 
@@ -1033,10 +1256,8 @@ async function loadOpeningMemories() {
     memoryController = new AbortController();
 
     const timeout = setTimeout(() => {
-
         memoryController?.abort();
-
-    }, 6000);
+    },6000);
 
     try {
 
@@ -1066,114 +1287,56 @@ async function loadOpeningMemories() {
                 /^[a-zA-Z0-9_-]{11}$/.test(memory.id)
             )
 
-            .slice(0, MEMORY_COUNT);
+            .slice(0,MEMORY_COUNT);
 
         if (!introActive) return;
 
+        memoryImages = memories.map(
+            createMemoryFragment
+        );
+
         memoryInterval =
             (MEMORY_END - MEMORY_START) /
-            Math.max(1, memories.length);
+            Math.max(1,memoryImages.length);
 
-        memories.forEach((memory, index) => {
+        let nextIndex = 0;
 
-            const img = new Image();
+        async function imageLoader() {
 
-            img.decoding = "async";
+            while (
+                introActive &&
+                nextIndex < memoryImages.length
+            ) {
 
-            img.referrerPolicy = "no-referrer";
+                const elapsed = introStart === null
+                    ? 0
+                    : (performance.now() - introStart) / 1000;
 
-            const fragment = {
+                if (elapsed >= MEMORY_END) break;
 
-                image: img,
+                const fragment =
+                    memoryImages[nextIndex++];
 
-                id: memory.id,
+                await loadMemoryImage(fragment);
+            }
+        }
 
-                index,
+        await Promise.all(
 
-                ready: false,
+            Array.from(
+                {length:IMAGE_CONCURRENCY},
+                () => imageLoader()
+            )
 
-                failed: false,
-
-                used: false,
-
-                // 中央から少しずれた位置
-
-                offsetX:
-                    (Math.random() - .5) *
-                    MEMORY_OFFSET_X,
-
-                offsetY:
-                    (Math.random() - .5) *
-                    MEMORY_OFFSET_Y,
-
-                // 写真ごとに少し異なる傾き
-
-                rotation:
-                    (Math.random() - .5) *
-                    MEMORY_ROTATION,
-
-                // 写真の大きさはほぼ統一
-
-                size:
-                    .94 + Math.random() * .12,
-
-                // 着地前の移動方向
-
-                entryX:
-                    (Math.random() - .5) * .24,
-
-                entryY:
-                    (Math.random() - .5) * .24,
-
-                entryRotation:
-                    (Math.random() - .5) * .18,
-
-                startTime: 0
-
-            };
-
-            memoryImages.push(fragment);
-
-            img.onload = () => {
-
-                if (!introActive) return;
-
-                if (
-                    img.naturalWidth < 120 ||
-                    img.naturalHeight < 60
-                ) {
-
-                    fragment.failed = true;
-                    return;
-
-                }
-
-                fragment.ready = true;
-
-            };
-
-            img.onerror = () => {
-
-                fragment.failed = true;
-
-            };
-
-            img.src =
-                "https://i.ytimg.com/vi/" +
-                memory.id +
-                "/mqdefault.jpg";
-
-        });
+        );
 
     } catch (error) {
 
         if (error.name !== "AbortError") {
-
             console.warn(
                 "Opening memories could not be loaded.",
                 error
             );
-
         }
 
     } finally {
@@ -1181,97 +1344,69 @@ async function loadOpeningMemories() {
         clearTimeout(timeout);
 
     }
-
 }
 
 
 /* ==========================================
-   写真の束のキャンバス
+   写真の束のCanvas
 ========================================== */
 
 function setupMemoryCanvas() {
 
     memoryWidth = window.innerWidth;
-
     memoryHeight = window.innerHeight;
 
     memoryScale = Math.min(
 
         window.devicePixelRatio || 1,
 
-        1.5,
+        IS_MOBILE ? .85 : 1.5,
 
-        1280 / Math.max(memoryWidth, memoryHeight)
+        (IS_MOBILE ? 720 : 1280) /
+        Math.max(memoryWidth,memoryHeight)
 
     );
 
     memoryCanvas.width = Math.max(
-
         1,
-
         Math.round(memoryWidth * memoryScale)
-
     );
 
     memoryCanvas.height = Math.max(
-
         1,
-
         Math.round(memoryHeight * memoryScale)
-
     );
 
     stackCanvas.width = memoryCanvas.width;
-
     stackCanvas.height = memoryCanvas.height;
 
     memoryCtx.setTransform(
-
-        memoryScale, 0,
-
-        0, memoryScale,
-
-        0, 0
-
+        memoryScale,0,0,memoryScale,0,0
     );
 
     stackCtx.setTransform(
-
-        memoryScale, 0,
-
-        0, memoryScale,
-
-        0, 0
-
+        memoryScale,0,0,memoryScale,0,0
     );
 
-    // 画面サイズが変わっても
-    // すでに積み重なった画像を再描画
-
     for (const fragment of settledMemories) {
-
-        drawMemoryCard(stackCtx, fragment, 1);
-
+        drawMemoryCard(stackCtx,fragment,1);
     }
 
     lastMemoryFrame = -1;
-
 }
 
 
 /* ==========================================
-   写真を中央に描画する
+   写真を中央に描画
 ========================================== */
 
-function drawMemoryCard(g, fragment, progress) {
+function drawMemoryCard(g,fragment,progress) {
 
-    if (!fragment.ready) return;
+    if (!fragment.ready || !fragment.image) return;
 
     const p = smooth(progress);
 
     const remaining = 1 - p;
-
-    // スマホでも画面からはみ出しすぎない大きさ
 
     const baseWidth = Math.min(
 
@@ -1284,65 +1419,96 @@ function drawMemoryCard(g, fragment, progress) {
     );
 
     const width =
-
         baseWidth *
-
         fragment.size *
-
         (1.08 - .08 * p);
 
     const height = width * 9 / 16;
 
-    // 写真の着地点は常に画面中央付近
-
     const x =
-
         memoryWidth / 2 +
-
         fragment.offsetX * baseWidth +
-
         fragment.entryX * baseWidth * remaining;
 
     const y =
-
         memoryHeight / 2 +
-
         fragment.offsetY * baseWidth +
-
         fragment.entryY * baseWidth * remaining;
 
     const rotation =
-
         fragment.rotation +
-
         fragment.entryRotation * remaining;
 
     g.save();
 
-    g.translate(x, y);
+    g.translate(x,y);
 
     g.rotate(rotation);
 
-    // 新しい写真だけ滑らかに出現
-    // 着地後は消えずに積み重なる
-
     g.globalAlpha =
-
         MEMORY_OPACITY *
-
         smooth(progress / .75);
 
-    g.shadowColor = "rgba(0,0,0,.45)";
+    // スマホでは重い影のぼかし処理を省略
 
-    g.shadowBlur = 5;
+    if (!IS_MOBILE) {
 
-    g.shadowOffsetX = 1;
+        g.shadowColor = "rgba(0,0,0,.45)";
+        g.shadowBlur = 5;
+        g.shadowOffsetX = 1;
+        g.shadowOffsetY = 3;
 
-    g.shadowOffsetY = 3;
+    } else {
+
+        g.fillStyle = "rgba(0,0,0,.25)";
+
+        g.fillRect(
+            -width / 2 + 2,
+            -height / 2 + 3,
+            width,
+            height
+        );
+    }
+
+    const img = fragment.image;
+
+    // 低画質画像も16:9の比率を維持
+    // 画像を変形させず中央部分を表示
+
+    const sourceWidth = img.naturalWidth;
+    const sourceHeight = img.naturalHeight;
+
+    const targetRatio = 16 / 9;
+
+    let sx = 0;
+    let sy = 0;
+    let sw = sourceWidth;
+    let sh = sourceHeight;
+
+    if (sourceWidth / sourceHeight < targetRatio) {
+
+        sh = sourceWidth / targetRatio;
+
+        sy = (sourceHeight - sh) / 2;
+
+    } else {
+
+        sw = sourceHeight * targetRatio;
+
+        sx = (sourceWidth - sw) / 2;
+
+    }
+
+    g.imageSmoothingEnabled = true;
+
+    g.imageSmoothingQuality =
+        IS_MOBILE ? "low" : "medium";
 
     g.drawImage(
 
-        fragment.image,
+        img,
+
+        sx,sy,sw,sh,
 
         -width / 2,
 
@@ -1355,7 +1521,6 @@ function drawMemoryCard(g, fragment, progress) {
     );
 
     g.restore();
-
 }
 
 
@@ -1367,58 +1532,34 @@ function drawOpeningMemories(time) {
 
     if (REDUCED_MOTION) return;
 
-    const frame = Math.floor(time * 30);
+    const frame = Math.floor(time * MEMORY_FPS);
 
     if (frame === lastMemoryFrame) return;
 
     lastMemoryFrame = frame;
 
     memoryCtx.setTransform(
-
-        memoryScale, 0,
-
-        0, memoryScale,
-
-        0, 0
-
+        memoryScale,0,0,memoryScale,0,0
     );
 
     memoryCtx.clearRect(
-
-        0,
-
-        0,
-
-        memoryWidth,
-
-        memoryHeight
-
+        0,0,memoryWidth,memoryHeight
     );
 
     if (time < MEMORY_START) return;
 
     if (time >= MEMORY_FADE_END) return;
 
-    // 新しい画像を一枚ずつ追加する
-
     if (
-
         time <= MEMORY_END &&
-
         time >= nextMemoryTime
-
     ) {
 
         const next = memoryImages.find(
-
             fragment =>
-
                 fragment.ready &&
-
                 !fragment.failed &&
-
                 !fragment.used
-
         );
 
         if (next) {
@@ -1431,42 +1572,27 @@ function drawOpeningMemories(time) {
 
             nextMemoryTime =
                 time + memoryInterval;
-
         }
-
     }
 
-    // 着地した画像を固定の束へ追加
+    // 着地済み画像は固定Canvasへ保存
 
     while (activeMemories.length > 0) {
 
         const fragment = activeMemories[0];
 
         const progress =
-
             (time - fragment.startTime) /
-
             MEMORY_SETTLE_DURATION;
 
         if (progress < 1) break;
 
-        drawMemoryCard(
-
-            stackCtx,
-
-            fragment,
-
-            1
-
-        );
+        drawMemoryCard(stackCtx,fragment,1);
 
         settledMemories.push(fragment);
 
         activeMemories.shift();
-
     }
-
-    // 最後は写真の束全体が消えていく
 
     const fade = 1 - smooth(
 
@@ -1478,23 +1604,11 @@ function drawOpeningMemories(time) {
 
     memoryCanvas.style.opacity = String(fade);
 
-    // すでに積み重なった写真を表示
-
     memoryCtx.drawImage(
-
         stackCanvas,
-
-        0,
-
-        0,
-
-        memoryWidth,
-
-        memoryHeight
-
+        0,0,
+        memoryWidth,memoryHeight
     );
-
-    // 新しく落ちてくる写真を最前面に表示
 
     for (const fragment of activeMemories) {
 
@@ -1507,17 +1621,11 @@ function drawOpeningMemories(time) {
         );
 
         drawMemoryCard(
-
             memoryCtx,
-
             fragment,
-
             progress
-
         );
-
     }
-
 }
 
 
@@ -1534,6 +1642,8 @@ let isPlayerReady = false;
 let videoLoaded = false;
 
 let isSearching = false;
+
+let youtubeLoading = false;
 
 const playerContainer =
     document.getElementById("player-container");
@@ -1563,9 +1673,7 @@ let playPending = false;
 let audioError = false;
 
 bgm.volume = .5;
-
 bgm.loop = true;
-
 bgm.muted = false;
 
 function updateSoundButton() {
@@ -1593,15 +1701,10 @@ function updateSoundButton() {
     );
 
     drawCrayonButton(
-
         "rawsound",
-
         label.toUpperCase(),
-
         true
-
     );
-
 }
 
 function syncBGM() {
@@ -1611,7 +1714,6 @@ function syncBGM() {
         bgm.pause();
 
         return;
-
     }
 
     if (playPending) return;
@@ -1623,7 +1725,6 @@ function syncBGM() {
         updateSoundButton();
 
         return;
-
     }
 
     bgm.muted = false;
@@ -1644,10 +1745,9 @@ function syncBGM() {
 
         updateSoundButton();
 
-        console.error("BGM:", error);
+        console.error("BGM:",error);
 
         return;
-
     }
 
     Promise.resolve(playPromise)
@@ -1659,9 +1759,7 @@ function syncBGM() {
             audioError = false;
 
             if (!soundEnabled || videoPlaying) {
-
                 bgm.pause();
-
             }
 
             updateSoundButton();
@@ -1678,7 +1776,7 @@ function syncBGM() {
 
                 audioError = true;
 
-                console.error("BGM:", error);
+                console.error("BGM:",error);
 
             }
 
@@ -1691,10 +1789,9 @@ function syncBGM() {
             playPending = false;
 
         });
-
 }
 
-bgm.addEventListener("error", () => {
+bgm.addEventListener("error",() => {
 
     audioError = true;
 
@@ -1705,7 +1802,7 @@ bgm.addEventListener("error", () => {
 });
 
 bgm.querySelector("source")
-    .addEventListener("error", () => {
+    .addEventListener("error",() => {
 
         audioError = true;
 
@@ -1715,14 +1812,13 @@ bgm.querySelector("source")
 
     });
 
-bgm.addEventListener("playing", () => {
+bgm.addEventListener("playing",() => {
 
     if (!soundEnabled || videoPlaying) {
 
         bgm.pause();
 
         return;
-
     }
 
     autoplayBlocked = false;
@@ -1733,7 +1829,7 @@ bgm.addEventListener("playing", () => {
 
 });
 
-soundToggle.addEventListener("click", () => {
+soundToggle.addEventListener("click",() => {
 
     if (audioError) {
 
@@ -1750,13 +1846,9 @@ soundToggle.addEventListener("click", () => {
         autoplayBlocked = false;
 
     } else if (
-
         soundEnabled &&
-
         bgm.paused &&
-
         !videoPlaying
-
     ) {
 
         soundEnabled = true;
@@ -1778,36 +1870,25 @@ function unlockAudio(event) {
     if (soundToggle.contains(event.target)) return;
 
     if (
-
         soundEnabled &&
-
         !videoPlaying &&
-
         bgm.paused
-
     ) {
-
         syncBGM();
-
     }
-
 }
 
 document.addEventListener(
-
     "touchend",
-
     unlockAudio,
-
     {passive:true}
-
 );
 
-document.addEventListener("pointerup", unlockAudio);
+document.addEventListener("pointerup",unlockAudio);
 
-document.addEventListener("click", unlockAudio);
+document.addEventListener("click",unlockAudio);
 
-document.addEventListener("keydown", unlockAudio);
+document.addEventListener("keydown",unlockAudio);
 
 
 /* ==========================================
@@ -1816,7 +1897,7 @@ document.addEventListener("keydown", unlockAudio);
 
 function handleVideoState(event) {
 
-    if ([1, 3].includes(event.data)) {
+    if ([1,3].includes(event.data)) {
 
         videoPlaying = true;
 
@@ -1824,7 +1905,7 @@ function handleVideoState(event) {
 
     } else if (
 
-        [0, 2, 5].includes(event.data) ||
+        [0,2,5].includes(event.data) ||
 
         (event.data === -1 && !lastVideoId)
 
@@ -1835,7 +1916,6 @@ function handleVideoState(event) {
         syncBGM();
 
     }
-
 }
 
 function handleVideoError() {
@@ -1846,7 +1926,6 @@ function handleVideoError() {
 
     document.getElementById("error-msg").textContent =
         "この記憶は再生できない場合があります。次の記憶をお試しください。";
-
 }
 
 function handleAutoplayBlocked() {
@@ -1854,12 +1933,11 @@ function handleAutoplayBlocked() {
     videoPlaying = false;
 
     syncBGM();
-
 }
 
 function onYouTubeIframeAPIReady() {
 
-    player = new YT.Player("player", {
+    player = new YT.Player("player",{
 
         height: "100%",
 
@@ -1890,7 +1968,7 @@ function onYouTubeIframeAPIReady() {
                 isPlayerReady = true;
 
                 event.target.getIframe()
-                    .setAttribute("tabindex", "-1");
+                    .setAttribute("tabindex","-1");
 
             },
 
@@ -1903,7 +1981,35 @@ function onYouTubeIframeAPIReady() {
         }
 
     });
+}
 
+/* スマホではOP終了後にYouTubeを読み込む */
+
+function loadYouTubeAPI() {
+
+    if (youtubeLoading) return;
+
+    youtubeLoading = true;
+
+    const script = document.createElement("script");
+
+    script.src =
+        "https://www.youtube.com/iframe_api";
+
+    script.async = true;
+
+    script.onerror = () => {
+
+        youtubeLoading = false;
+
+        script.remove();
+
+        document.getElementById("error-msg").textContent =
+            "プレイヤーの読み込みに失敗しました。再度お試しください。";
+
+    };
+
+    document.head.appendChild(script);
 }
 
 
@@ -1923,11 +2029,12 @@ async function findRandomVideo() {
 
     if (!isPlayerReady) {
 
+        loadYouTubeAPI();
+
         msg.textContent =
             "プレイヤーを準備しています。少しお待ちください。";
 
         return;
-
     }
 
     isSearching = true;
@@ -1943,28 +2050,21 @@ async function findRandomVideo() {
     try {
 
         const url = new URL(
-
             WORKER_URL + "/video"
-
         );
 
         if (lastVideoId) {
 
             url.searchParams.set(
-
                 "exclude",
-
                 lastVideoId
-
             );
-
         }
 
-        const response = await fetch(url, {
-
-            cache: "no-store"
-
-        });
+        const response = await fetch(
+            url,
+            {cache:"no-store"}
+        );
 
         if (response.status === 503) {
 
@@ -1972,25 +2072,19 @@ async function findRandomVideo() {
                 "記憶を収集中です。時間をおいて再度お試しください。";
 
             return;
-
         }
 
         if (!response.ok) {
 
             throw new Error(
-
                 "Worker: " + response.status
-
             );
-
         }
 
         const video = await response.json();
 
         if (!video.id) {
-
             throw new Error("Invalid video");
-
         }
 
         videoPlaying = true;
@@ -2003,10 +2097,12 @@ async function findRandomVideo() {
 
         videoLoaded = true;
 
-        playerContainer.classList.add("video-loaded");
+        playerContainer.classList.add(
+            "video-loaded"
+        );
 
         player.getIframe()
-            .setAttribute("tabindex", "0");
+            .setAttribute("tabindex","0");
 
         document.getElementById("video-title")
             .textContent = video.title;
@@ -2020,10 +2116,8 @@ async function findRandomVideo() {
         msg.textContent =
             "記憶の取得に失敗しました。時間をおいて再度お試しください。";
 
-        videoPlaying = [1, 3].includes(
-
+        videoPlaying = [1,3].includes(
             player.getPlayerState()
-
         );
 
         syncBGM();
@@ -2041,7 +2135,6 @@ async function findRandomVideo() {
         setSearchLabel("next memories");
 
     }
-
 }
 
 
@@ -2112,15 +2205,13 @@ const glyph = {
 
 
 /* ==========================================
-   クレヨン粒子の描画
+   軽量化したクレヨン粒子
 ========================================== */
 
 function wax(
     g,
-    x,
-    y,
-    x2,
-    y2,
+    x,y,
+    x2,y2,
     w,
     color,
     r,
@@ -2128,20 +2219,24 @@ function wax(
 ) {
 
     const d = Math.hypot(
-
         x2 - x,
-
         y2 - y
-
     );
 
     const n = Math.max(
 
         1,
 
-        Math.ceil(d * density)
+        Math.ceil(
+            d * density * PARTICLE_DENSITY
+        )
 
     );
+
+    // 粒子を減らした分、粒を少し大きくする
+
+    const particleSize =
+        IS_MOBILE ? 1.35 : 1;
 
     g.fillStyle = color;
 
@@ -2160,16 +2255,14 @@ function wax(
             y + (y2 - y) * t +
                 (r() - .5) * w,
 
-            .4 + r() * 1.9,
+            (.4 + r() * 1.9) * particleSize,
 
-            .4 + r() * 1.8
+            (.4 + r() * 1.8) * particleSize
 
         );
-
     }
 
     g.globalAlpha = 1;
-
 }
 
 
@@ -2201,81 +2294,68 @@ function createLetterRow(
 
     for (const ch of str) {
 
-        const y = top +
-
+        const y =
+            top +
             (r() - .5) *
+            Math.min(12,h * .25);
 
-            Math.min(12, h * .25);
+        const ww =
+            step * (.57 + r() * .25);
 
-        const ww = step *
+        const hh =
+            h * (.8 + r() * .35);
 
-            (.57 + r() * .25);
-
-        const hh = h *
-
-            (.8 + r() * .35);
-
-        const slant = (r() - .5) *
-
-            Math.min(13, step * .45);
+        const slant =
+            (r() - .5) *
+            Math.min(13,step * .45);
 
         const segments = [];
 
         for (const p of glyph[ch] || []) {
 
             for (
-
                 let j = 0;
-
                 j < p.length - 2;
-
                 j += 2
-
             ) {
 
                 segments.push({
 
-                    x1: p[j] * ww +
+                    x1:
+                        p[j] * ww +
                         p[j + 1] * slant,
 
-                    y1: p[j + 1] * hh,
+                    y1:
+                        p[j + 1] * hh,
 
-                    x2: p[j + 2] * ww +
+                    x2:
+                        p[j + 2] * ww +
                         p[j + 3] * slant,
 
-                    y2: p[j + 3] * hh,
+                    y2:
+                        p[j + 3] * hh,
 
-                    width: (3 + r() * 3) * thickness,
+                    width:
+                        (3 + r() * 3) * thickness,
 
-                    seed: Math.floor(r() * 4294967296)
+                    seed:
+                        Math.floor(r() * 4294967296)
 
                 });
-
             }
-
         }
 
         letters.push({
-
-            ch,
-
-            x,
-
-            y,
-
-            segments
-
+            ch,x,y,segments
         });
 
         x += step;
-
     }
 
     return letters;
-
 }
 
-function drawLetter(g, letter) {
+function drawLetter(g,letter) {
 
     for (const s of letter.segments) {
 
@@ -2283,13 +2363,9 @@ function drawLetter(g, letter) {
 
             g,
 
-            s.x1,
+            s.x1,s.y1,
 
-            s.y1,
-
-            s.x2,
-
-            s.y2,
+            s.x2,s.y2,
 
             s.width,
 
@@ -2298,52 +2374,29 @@ function drawLetter(g, letter) {
             rng(s.seed)
 
         );
-
     }
-
 }
 
 function drawLetterRow(
-    g,
-    W,
-    str,
-    top,
-    h,
-    r,
+    g,W,str,top,h,r,
     thickness = 1,
     margin = 12
 ) {
 
     const letters = createLetterRow(
-
-        W,
-
-        str,
-
-        top,
-
-        h,
-
-        r,
-
-        thickness,
-
-        margin
-
+        W,str,top,h,r,thickness,margin
     );
 
     for (const letter of letters) {
 
         g.save();
 
-        g.translate(letter.x, letter.y);
+        g.translate(letter.x,letter.y);
 
-        drawLetter(g, letter);
+        drawLetter(g,letter);
 
         g.restore();
-
     }
-
 }
 
 
@@ -2353,42 +2406,31 @@ function drawLetterRow(
 
 let titleLetters = [];
 
-function lettering(id, rows) {
+function lettering(id,rows) {
 
     const c = document.getElementById(id);
 
     const W = c.clientWidth;
-
     const H = c.clientHeight;
 
     if (!W || !H) return;
 
-    c.width = W * 2;
+    c.width = Math.round(W * DRAW_RATIO);
 
-    c.height = H * 2;
+    c.height = Math.round(H * DRAW_RATIO);
 
     const g = c.getContext("2d");
 
     const r = rng(892);
 
-    g.scale(2, 2);
+    g.scale(DRAW_RATIO,DRAW_RATIO);
 
     titleLetters = [];
 
-    for (const [str, top, h] of rows) {
+    for (const [str,top,h] of rows) {
 
         const letters = createLetterRow(
-
-            W,
-
-            str,
-
-            top,
-
-            h,
-
-            r
-
+            W,str,top,h,r
         );
 
         titleLetters.push(...letters);
@@ -2397,16 +2439,13 @@ function lettering(id, rows) {
 
             g.save();
 
-            g.translate(letter.x, letter.y);
+            g.translate(letter.x,letter.y);
 
-            drawLetter(g, letter);
+            drawLetter(g,letter);
 
             g.restore();
-
         }
-
     }
-
 }
 
 
@@ -2414,14 +2453,12 @@ function lettering(id, rows) {
    雑なクレヨンの楕円
 ========================================== */
 
-function drawRoughOval(g, W, H, r, small) {
+function drawRoughOval(g,W,H,r,small) {
 
     const cx = W / 2;
-
     const cy = H / 2;
 
     const rx = W / 2 - 10;
-
     const ry = H / 2 - 10;
 
     const points = [];
@@ -2434,109 +2471,75 @@ function drawRoughOval(g, W, H, r, small) {
 
     for (let i = 0; i <= count; i++) {
 
-        const t = i / count * Math.PI * 2;
+        const t =
+            i / count * Math.PI * 2;
 
         const distortion =
-
             1 +
-
             Math.sin(t * 3 + phase) * .045 +
-
             Math.cos(t * 5 - phase) * .025;
 
         const px =
-
             Math.cos(t) * rx * distortion +
-
             Math.sin(t * 9 + phase) * 1.5;
 
         const py =
-
             Math.sin(t) * ry * distortion +
-
             Math.cos(t * 7) * 1.8;
 
         const x =
-
             cx +
-
             px * Math.cos(rotation) -
-
             py * Math.sin(rotation);
 
         const y =
-
             cy +
-
             px * Math.sin(rotation) +
-
             py * Math.cos(rotation);
 
-        points.push([x, y]);
-
+        points.push([x,y]);
     }
 
     for (let i = 0; i < points.length - 1; i++) {
 
         const p = points[i];
-
         const q = points[i + 1];
 
         const pressure =
-
             .6 +
-
             Math.abs(
-
                 Math.sin(i * .11 + phase)
-
             ) * .7;
 
         const width =
-
             (small ? 3.5 : 5) * pressure;
 
         wax(
-
             g,
-
-            p[0], p[1],
-
-            q[0], q[1],
-
+            p[0],p[1],
+            q[0],q[1],
             width,
-
             "#ffffff",
-
             r,
-
             10
-
         );
-
     }
 
     for (let i = 8; i < 43; i++) {
 
         const p = points[i];
-
         const q = points[i + 1];
 
         const offset =
-
             Math.sin(i * .2) * 2.5;
 
         wax(
 
             g,
 
-            p[0] + offset,
+            p[0] + offset,p[1] - 2,
 
-            p[1] - 2,
-
-            q[0] + offset,
-
-            q[1] - 2,
+            q[0] + offset,q[1] - 2,
 
             small ? 2 : 3,
 
@@ -2547,26 +2550,20 @@ function drawRoughOval(g, W, H, r, small) {
             5
 
         );
-
     }
 
     for (let i = 0; i < 12; i++) {
 
         const p = points[i];
-
         const q = points[i + 1];
 
         wax(
 
             g,
 
-            p[0] - 2,
+            p[0] - 2,p[1] + 2,
 
-            p[1] + 2,
-
-            q[0] - 2,
-
-            q[1] + 2,
+            q[0] - 2,q[1] + 2,
 
             small ? 2.5 : 3.5,
 
@@ -2577,9 +2574,7 @@ function drawRoughOval(g, W, H, r, small) {
             7
 
         );
-
     }
-
 }
 
 
@@ -2587,48 +2582,31 @@ function drawRoughOval(g, W, H, r, small) {
    クレヨンボタン
 ========================================== */
 
-function drawCrayonButton(id, label, small = false) {
+function drawCrayonButton(id,label,small = false) {
 
     const c = document.getElementById(id);
 
     const W = c.clientWidth;
-
     const H = c.clientHeight;
 
     if (!W || !H) return;
 
-    c.width = W * 2;
+    c.width = Math.round(W * DRAW_RATIO);
 
-    c.height = H * 2;
+    c.height = Math.round(H * DRAW_RATIO);
 
     const g = c.getContext("2d");
 
-    g.scale(2, 2);
+    g.scale(DRAW_RATIO,DRAW_RATIO);
 
-    const outlineRandom = rng(
+    const outlineRandom =
+        rng(small ? 1942 : 562);
 
-        small ? 1942 : 562
-
-    );
-
-    const textRandom = rng(
-
-        small ? 1092 : 892
-
-    );
+    const textRandom =
+        rng(small ? 1092 : 892);
 
     drawRoughOval(
-
-        g,
-
-        W,
-
-        H,
-
-        outlineRandom,
-
-        small
-
+        g,W,H,outlineRandom,small
     );
 
     const h = small ? 17 : 24;
@@ -2637,15 +2615,7 @@ function drawCrayonButton(id, label, small = false) {
 
     drawLetterRow(
 
-        g,
-
-        W,
-
-        label,
-
-        top,
-
-        h,
+        g,W,label,top,h,
 
         textRandom,
 
@@ -2654,7 +2624,6 @@ function drawCrayonButton(id, label, small = false) {
         small ? 32 : 40
 
     );
-
 }
 
 function setSearchLabel(label) {
@@ -2671,7 +2640,6 @@ function setSearchLabel(label) {
         false
 
     );
-
 }
 
 
@@ -2694,18 +2662,11 @@ let lastPlayerDrawingStep = -1;
 function createPlayerDrawing() {
 
     const W = rawPlayer.clientWidth;
-
     const H = rawPlayer.clientHeight;
 
     if (!W || !H) return;
 
-    const ratio = Math.min(
-
-        window.devicePixelRatio || 1,
-
-        2
-
-    );
+    const ratio = DRAW_RATIO;
 
     rawPlayer.width = Math.round(W * ratio);
 
@@ -2717,22 +2678,20 @@ function createPlayerDrawing() {
 
     const corners = [
 
-        [9, 12],
+        [9,12],
 
-        [W - 12, 7],
+        [W - 12,7],
 
-        [W - 7, H - 13],
+        [W - 7,H - 13],
 
-        [13, H - 8],
+        [13,H - 8],
 
-        [9, 12]
+        [9,12]
 
     ];
 
     const fillStrokes = [];
-
     const outlineStrokes = [];
-
     const playStrokes = [];
 
     const blackColors = [
@@ -2749,92 +2708,93 @@ function createPlayerDrawing() {
 
     ];
 
-    // 黒いクレヨンの塗りつぶし
+    // スマホでは塗り込み本数を減らす
 
-    const fillCount = 240;
+    const fillCount =
+        IS_MOBILE ? 150 : 240;
 
     for (let i = 0; i < fillCount; i++) {
 
         const y =
-
             -H * .15 +
-
             (i / fillCount) * H * 1.4 +
-
             (r() - .5) * H * .28;
 
         const x =
-
             -W * .16 +
-
             r() * W * .34;
 
         const endX =
-
             W * .72 +
-
             r() * W * .45;
 
         const endY =
-
             y -
-
             H * .2 +
-
             (r() - .5) * H * .4;
 
         fillStrokes.push({
 
-            x1: x,
+            x1:x,
 
-            y1: y,
+            y1:y,
 
-            x2: endX,
+            x2:endX,
 
-            y2: endY,
+            y2:endY,
 
-            width: (9 + r() * 26) * scale,
+            width:
+                (9 + r() * 26) *
+                scale *
+                (IS_MOBILE ? 1.3 : 1),
 
-            color: blackColors[
-                Math.floor(r() * blackColors.length)
-            ],
+            color:
+                blackColors[
+                    Math.floor(
+                        r() * blackColors.length
+                    )
+                ],
 
-            density: 3.8 / Math.max(scale, .6),
+            density:
+                3.8 / Math.max(scale,.6),
 
-            seed: Math.floor(r() * 4294967296)
+            seed:
+                Math.floor(r() * 4294967296)
 
         });
-
     }
 
-    // 塗り直し跡
+    const extraFillCount =
+        IS_MOBILE ? 35 : 65;
 
-    for (let i = 0; i < 65; i++) {
+    for (let i = 0; i < extraFillCount; i++) {
 
         const x = r() * W;
-
         const y = r() * H;
 
         fillStrokes.push({
 
-            x1: x,
+            x1:x,
 
-            y1: y,
+            y1:y,
 
-            x2: x + (50 + r() * 140) * scale,
+            x2:
+                x + (50 + r() * 140) * scale,
 
-            y2: y - (20 + r() * 60) * scale,
+            y2:
+                y - (20 + r() * 60) * scale,
 
-            width: (5 + r() * 15) * scale,
+            width:
+                (5 + r() * 15) * scale,
 
-            color: "#080808",
+            color:"#080808",
 
-            density: 4,
+            density:4,
 
-            seed: Math.floor(r() * 4294967296)
+            seed:
+                Math.floor(r() * 4294967296)
 
         });
-
     }
 
     // 白い外枠
@@ -2855,54 +2815,50 @@ function createPlayerDrawing() {
 
             const pt = [
 
-                lerp(a[0], b[0], t) +
-
+                lerp(a[0],b[0],t) +
                 Math.sin(t * 19 + k) * 3 +
-
                 (r() - .5) * 4,
 
-                lerp(a[1], b[1], t) +
-
+                lerp(a[1],b[1],t) +
                 Math.sin(t * 12 + k) * 4 +
-
                 (r() - .5) * 4
 
             ];
 
             outlineStrokes.push({
 
-                x1: last[0],
+                x1:last[0],
 
-                y1: last[1],
+                y1:last[1],
 
-                x2: pt[0],
+                x2:pt[0],
 
-                y2: pt[1],
+                y2:pt[1],
 
-                width: (4 + r() * 4) *
-                    Math.max(.7, scale),
+                width:
+                    (4 + r() * 4) *
+                    Math.max(.7,scale),
 
-                color: "#ffffff",
+                color:"#ffffff",
 
-                density: 11,
+                density:11,
 
-                seed: Math.floor(r() * 4294967296)
+                seed:
+                    Math.floor(r() * 4294967296)
 
             });
 
             last = pt;
-
         }
-
     }
 
     const extraLines = [
 
-        [5, 15, W * .34, 10],
+        [5,15,W * .34,10],
 
-        [W - 10, H * .76, W - 4, H - 9],
+        [W - 10,H * .76,W - 4,H - 9],
 
-        [14, H - 5, W * .26, H - 10]
+        [14,H - 5,W * .26,H - 10]
 
     ];
 
@@ -2910,24 +2866,24 @@ function createPlayerDrawing() {
 
         outlineStrokes.push({
 
-            x1: line[0],
+            x1:line[0],
 
-            y1: line[1],
+            y1:line[1],
 
-            x2: line[2],
+            x2:line[2],
 
-            y2: line[3],
+            y2:line[3],
 
-            width: 3.5,
+            width:3.5,
 
-            color: "#ffffff",
+            color:"#ffffff",
 
-            density: 7,
+            density:7,
 
-            seed: Math.floor(r() * 4294967296)
+            seed:
+                Math.floor(r() * 4294967296)
 
         });
-
     }
 
     // 雑な再生マーク
@@ -2936,29 +2892,29 @@ function createPlayerDrawing() {
 
     const cy = H / 2;
 
-    const s = Math.max(.55, scale);
+    const s = Math.max(.55,scale);
 
     const triangle = [
 
-        [-25, -34],
+        [-25,-34],
 
-        [-28, -20],
+        [-28,-20],
 
-        [-24, 1],
+        [-24,1],
 
-        [-29, 36],
+        [-29,36],
 
-        [-10, 24],
+        [-10,24],
 
-        [9, 16],
+        [9,16],
 
-        [38, -5],
+        [38,-5],
 
-        [17, -13],
+        [17,-13],
 
-        [-2, -22],
+        [-2,-22],
 
-        [-25, -34]
+        [-25,-34]
 
     ].map(p => [
 
@@ -2972,33 +2928,33 @@ function createPlayerDrawing() {
 
         playStrokes.push({
 
-            x1: triangle[i][0],
+            x1:triangle[i][0],
 
-            y1: triangle[i][1],
+            y1:triangle[i][1],
 
-            x2: triangle[i + 1][0],
+            x2:triangle[i + 1][0],
 
-            y2: triangle[i + 1][1],
+            y2:triangle[i + 1][1],
 
-            width: (5 + r() * 5) * s,
+            width:(5 + r() * 5) * s,
 
-            color: "#ffffff",
+            color:"#ffffff",
 
-            density: 13,
+            density:13,
 
-            seed: Math.floor(r() * 4294967296)
+            seed:
+                Math.floor(r() * 4294967296)
 
         });
-
     }
 
     const extraTriangleLines = [
 
-        [-30, -29, -26, 21],
+        [-30,-29,-26,21],
 
-        [-19, 33, 23, 7],
+        [-19,33,23,7],
 
-        [-18, -34, 8, -19]
+        [-18,-34,8,-19]
 
     ];
 
@@ -3006,27 +2962,27 @@ function createPlayerDrawing() {
 
         playStrokes.push({
 
-            x1: cx + line[0] * s,
+            x1:cx + line[0] * s,
 
-            y1: cy + line[1] * s,
+            y1:cy + line[1] * s,
 
-            x2: cx + line[2] * s,
+            x2:cx + line[2] * s,
 
-            y2: cy + line[3] * s,
+            y2:cy + line[3] * s,
 
-            width: (3 + r() * 2) * s,
+            width:(3 + r() * 2) * s,
 
-            color: "#ffffff",
+            color:"#ffffff",
 
-            density: 9,
+            density:9,
 
-            seed: Math.floor(r() * 4294967296)
+            seed:
+                Math.floor(r() * 4294967296)
 
         });
-
     }
 
-    // 三角形の内側の塗り込み
+    // 三角形内部の塗り込み
 
     for (let i = 0; i < 22; i++) {
 
@@ -3035,46 +2991,36 @@ function createPlayerDrawing() {
         const y = -27 + t * 54;
 
         const x =
-
             -22 +
-
             r() *
-
             (1 - Math.abs(t - .45) * 2) *
-
             45;
 
         playStrokes.push({
 
-            x1: cx + x * s,
+            x1:cx + x * s,
 
-            y1: cy + y * s,
+            y1:cy + y * s,
 
-            x2: cx + (x + 3 + r() * 9) * s,
+            x2:cx + (x + 3 + r() * 9) * s,
 
-            y2: cy + (y - 4 - r() * 8) * s,
+            y2:cy + (y - 4 - r() * 8) * s,
 
-            width: 3 * s,
+            width:3 * s,
 
-            color: "#ffffff",
+            color:"#ffffff",
 
-            density: 5,
+            density:5,
 
-            seed: Math.floor(r() * 4294967296)
+            seed:
+                Math.floor(r() * 4294967296)
 
         });
-
     }
 
     playerDrawing = {
 
-        W,
-
-        H,
-
-        ratio,
-
-        corners,
+        W,H,ratio,corners,
 
         fillStrokes,
 
@@ -3082,36 +3028,31 @@ function createPlayerDrawing() {
 
         playStrokes,
 
-        fillDrawn: 0,
+        fillDrawn:0,
 
-        outlineDrawn: 0,
+        outlineDrawn:0,
 
-        playDrawn: 0
+        playDrawn:0
 
     };
 
     lastPlayerDrawingStep = -1;
-
 }
 
 
 /* ==========================================
-   プレイヤーの段階的な描画
+   プレイヤーの段階的描画
 ========================================== */
 
-function drawPlayerStroke(g, stroke) {
+function drawPlayerStroke(g,stroke) {
 
     wax(
 
         g,
 
-        stroke.x1,
+        stroke.x1,stroke.y1,
 
-        stroke.y1,
-
-        stroke.x2,
-
-        stroke.y2,
+        stroke.x2,stroke.y2,
 
         stroke.width,
 
@@ -3122,7 +3063,6 @@ function drawPlayerStroke(g, stroke) {
         stroke.density
 
     );
-
 }
 
 function drawCrayonPlayer(progress = 1) {
@@ -3131,7 +3071,8 @@ function drawCrayonPlayer(progress = 1) {
 
     progress = clamp(progress);
 
-    const previousProgress = playerDrawingProgress;
+    const previousProgress =
+        playerDrawingProgress;
 
     playerDrawingProgress = progress;
 
@@ -3145,13 +3086,7 @@ function drawCrayonPlayer(progress = 1) {
 
     const {
 
-        W,
-
-        H,
-
-        ratio,
-
-        corners,
+        W,H,ratio,corners,
 
         fillStrokes,
 
@@ -3164,125 +3099,118 @@ function drawCrayonPlayer(progress = 1) {
     const g = rawPlayerCtx;
 
     g.setTransform(
-
-        ratio, 0,
-
-        0, ratio,
-
-        0, 0
-
+        ratio,0,0,ratio,0,0
     );
 
     if (progress < previousProgress) {
 
-        g.clearRect(0, 0, W, H);
+        g.clearRect(0,0,W,H);
 
         drawing.fillDrawn = 0;
 
         drawing.outlineDrawn = 0;
 
         drawing.playDrawn = 0;
-
     }
 
-    const fillProgress = clamp(progress / .65);
+    const fillProgress =
+        clamp(progress / .65);
 
-    const fillLimit = Math.floor(
-
-        fillStrokes.length * fillProgress
-
-    );
+    const fillLimit =
+        Math.floor(
+            fillStrokes.length * fillProgress
+        );
 
     g.save();
 
     g.beginPath();
 
-    g.moveTo(corners[0][0], corners[0][1]);
+    g.moveTo(
+        corners[0][0],
+        corners[0][1]
+    );
 
     for (let i = 1; i < corners.length; i++) {
 
-        g.lineTo(corners[i][0], corners[i][1]);
-
+        g.lineTo(
+            corners[i][0],
+            corners[i][1]
+        );
     }
 
     g.closePath();
 
     g.clip();
 
+    // 塗りつぶしの下地
+
+    g.fillStyle = "rgba(0,0,0,.035)";
+
+    if (fillLimit > drawing.fillDrawn) {
+
+        g.fillRect(0,0,W,H);
+
+    }
+
     for (
-
         let i = drawing.fillDrawn;
-
         i < fillLimit;
-
         i++
-
     ) {
 
-        drawPlayerStroke(g, fillStrokes[i]);
-
+        drawPlayerStroke(
+            g,fillStrokes[i]
+        );
     }
 
     drawing.fillDrawn = fillLimit;
 
     g.restore();
 
-    const outlineProgress = clamp(
+    const outlineProgress =
+        clamp((progress - .65) / .18);
 
-        (progress - .65) / .18
-
-    );
-
-    const outlineLimit = Math.floor(
-
-        outlineStrokes.length * outlineProgress
-
-    );
+    const outlineLimit =
+        Math.floor(
+            outlineStrokes.length * outlineProgress
+        );
 
     for (
-
         let i = drawing.outlineDrawn;
-
         i < outlineLimit;
-
         i++
-
     ) {
 
-        drawPlayerStroke(g, outlineStrokes[i]);
-
+        drawPlayerStroke(
+            g,outlineStrokes[i]
+        );
     }
 
     drawing.outlineDrawn = outlineLimit;
 
-    const playProgress = clamp(
-
-        (progress - .83) / .17
-
-    );
+    const playProgress =
+        clamp((progress - .83) / .17);
 
     const playLimit = progress >= 1
 
         ? playStrokes.length
 
-        : Math.floor(playStrokes.length * playProgress);
+        : Math.floor(
+            playStrokes.length * playProgress
+        );
 
     for (
-
         let i = drawing.playDrawn;
-
         i < playLimit;
-
         i++
-
     ) {
 
-        drawPlayerStroke(g, playStrokes[i]);
-
+        drawPlayerStroke(
+            g,playStrokes[i]
+        );
     }
 
     drawing.playDrawn = playLimit;
-
 }
 
 
@@ -3319,6 +3247,9 @@ let lastFrame = -1;
 
 let lastIntroFrame = -1;
 
+let backgroundFrameCount =
+    IS_MOBILE ? 4 : 5;
+
 const colors = [
 
     "#d94136",
@@ -3342,15 +3273,18 @@ const colors = [
    通常時のうねうね
 ========================================== */
 
-function createStrokes(W, H) {
+function createStrokes(W,H) {
 
     const r = rng(721);
+
+    const pointCount =
+        IS_MOBILE ? 65 : 110;
 
     return Array.from(
 
         {length:32},
 
-        (_, i) => {
+        (_,i) => {
 
             let x = r() * W;
 
@@ -3361,41 +3295,44 @@ function createStrokes(W, H) {
             const pts = [];
 
             const len =
-
                 (100 + r() * 280) *
+                Math.max(W,H) / 650;
 
-                Math.max(W, H) / 650;
+            for (let j = 0; j < pointCount; j++) {
 
-            for (let j = 0; j < 110; j++) {
+                const u =
+                    j * 110 / pointCount;
 
                 a +=
-
                     (r() - .5) * .48 +
+                    Math.sin(u * .14 + i) * .07;
 
-                    Math.sin(j * .14 + i) * .07;
+                x +=
+                    Math.cos(a) *
+                    len / 70 *
+                    (110 / pointCount);
 
-                x += Math.cos(a) * len / 70;
+                y +=
+                    Math.sin(a) *
+                    len / 70 *
+                    (110 / pointCount);
 
-                y += Math.sin(a) * len / 70;
-
-                pts.push([x, y]);
-
+                pts.push([x,y]);
             }
 
             return {
 
                 pts,
 
-                color: colors[i % colors.length],
+                color:
+                    colors[i % colors.length],
 
-                width: 4 + r() * 10
+                width:
+                    4 + r() * 10
 
             };
-
         }
-
     );
-
 }
 
 
@@ -3403,44 +3340,38 @@ function createStrokes(W, H) {
    芋虫のような動き
 ========================================== */
 
-function createWorms(W, H) {
+function createWorms(W,H) {
 
     const r = rng(9371);
 
-    return strokes.map((stroke, i) => {
+    return strokes.map((stroke,i) => {
 
         const edge = Math.floor(r() * 4);
 
         const outside =
-
-            Math.max(W, H) * .25;
+            Math.max(W,H) * .25;
 
         let sx;
-
         let sy;
 
         if (edge === 0) {
 
             sx = -outside;
-
             sy = r() * H;
 
         } else if (edge === 1) {
 
             sx = W + outside;
-
             sy = r() * H;
 
         } else if (edge === 2) {
 
             sx = r() * W;
-
             sy = -outside;
 
         } else {
 
             sx = r() * W;
-
             sy = H + outside;
 
         }
@@ -3449,59 +3380,52 @@ function createWorms(W, H) {
 
             ...stroke,
 
-            sx,
+            sx,sy,
 
-            sy,
+            delay:r() * 1.6,
 
-            delay: r() * 1.6,
+            duration:4.5 + r() * 1.5,
 
-            duration: 4.5 + r() * 1.5,
+            phase:r() * Math.PI * 2,
 
-            phase: r() * Math.PI * 2,
+            bend:
+                (r() - .5) *
+                Math.min(W,H) * .5,
 
-            bend: (r() - .5) *
-                Math.min(W, H) * .5,
+            crawlSpeed:
+                4.5 + r() * 2.5,
 
-            crawlSpeed: 4.5 + r() * 2.5,
+            stretch:
+                12 + r() * 20,
 
-            stretch: 12 + r() * 20,
+            wave:
+                12 + r() * 25,
 
-            wave: 12 + r() * 25,
-
-            seed: 183 + i * 31
+            seed:
+                183 + i * 31
 
         };
-
     });
-
 }
 
-function wormPoint(worm, j, time, frame) {
+function wormPoint(worm,j,time,frame) {
 
     const u =
-
         j / (worm.pts.length - 1);
 
     const raw = clamp(
 
         (
-
             time -
-
             worm.delay -
-
             u * .85
-
         ) / worm.duration
 
     );
 
     const pulse = Math.sin(
-
         raw * Math.PI * 9 +
-
         worm.phase
-
     );
 
     const p = smooth(
@@ -3509,15 +3433,11 @@ function wormPoint(worm, j, time, frame) {
         clamp(
 
             raw +
-
             .042 *
-
             pulse *
-
             Math.sin(raw * Math.PI)
 
         )
-
     );
 
     const target = worm.pts[j];
@@ -3528,9 +3448,11 @@ function wormPoint(worm, j, time, frame) {
 
     const dy = head[1] - worm.sy;
 
-    const length = Math.hypot(dx, dy) || 1;
+    const length =
+        Math.hypot(dx,dy) || 1;
 
-    const envelope = Math.sin(p * Math.PI);
+    const envelope =
+        Math.sin(p * Math.PI);
 
     const wave = Math.sin(
 
@@ -3546,11 +3468,7 @@ function wormPoint(worm, j, time, frame) {
 
         worm.bend * envelope +
 
-        wave *
-
-        worm.wave *
-
-        envelope;
+        wave * worm.wave * envelope;
 
     const stretch =
 
@@ -3570,7 +3488,7 @@ function wormPoint(worm, j, time, frame) {
 
     return [
 
-        lerp(worm.sx, target[0], p) -
+        lerp(worm.sx,target[0],p) -
 
         dy / length * side +
 
@@ -3578,7 +3496,7 @@ function wormPoint(worm, j, time, frame) {
 
         Math.sin(j * .1 + frame * 1.5) * 3,
 
-        lerp(worm.sy, target[1], p) +
+        lerp(worm.sy,target[1],p) +
 
         dx / length * side +
 
@@ -3587,21 +3505,14 @@ function wormPoint(worm, j, time, frame) {
         Math.cos(j * .13 + frame) * 3
 
     ];
-
 }
 
-function drawCrawlingWorms(time, frame) {
+function drawCrawlingWorms(time,frame) {
 
     ctx.clearRect(
-
-        0,
-
-        0,
-
+        0,0,
         canvas.width,
-
         canvas.height
-
     );
 
     for (const worm of worms) {
@@ -3609,43 +3520,21 @@ function drawCrawlingWorms(time, frame) {
         if (time < worm.delay) continue;
 
         const r = rng(
-
             worm.seed + frame * 17
-
         );
 
         let a = wormPoint(
-
-            worm,
-
-            0,
-
-            time,
-
-            frame
-
+            worm,0,time,frame
         );
 
         for (
-
             let j = 1;
-
             j < worm.pts.length;
-
             j++
-
         ) {
 
             const b = wormPoint(
-
-                worm,
-
-                j,
-
-                time,
-
-                frame
-
+                worm,j,time,frame
             );
 
             const outside =
@@ -3670,9 +3559,9 @@ function drawCrawlingWorms(time, frame) {
 
                     ctx,
 
-                    a[0], a[1],
+                    a[0],a[1],
 
-                    b[0], b[1],
+                    b[0],b[1],
 
                     worm.width,
 
@@ -3683,15 +3572,11 @@ function drawCrawlingWorms(time, frame) {
                     7
 
                 );
-
             }
 
             a = b;
-
         }
-
     }
-
 }
 
 
@@ -3699,13 +3584,13 @@ function drawCrawlingWorms(time, frame) {
    通常時の背景フレーム
 ========================================== */
 
-function createBackgroundFrames(W, H) {
+function createBackgroundFrames(W,H) {
 
     return Array.from(
 
-        {length:5},
+        {length:backgroundFrameCount},
 
-        (_, f) => {
+        (_,f) => {
 
             const b =
                 document.createElement("canvas");
@@ -3716,18 +3601,16 @@ function createBackgroundFrames(W, H) {
 
             const q = b.getContext("2d");
 
-            const rr = rng(183 + f * 17);
+            const rr = rng(
+                183 + f * 17
+            );
 
             for (const s of strokes) {
 
                 for (
-
                     let j = 0;
-
                     j < s.pts.length - 1;
-
                     j++
-
                 ) {
 
                     const p = s.pts[j];
@@ -3735,12 +3618,14 @@ function createBackgroundFrames(W, H) {
                     const v = s.pts[j + 1];
 
                     const dx =
-
-                        Math.sin(j * .1 + f * 1.5) * 3;
+                        Math.sin(
+                            j * .1 + f * 1.5
+                        ) * 3;
 
                     const dy =
-
-                        Math.cos(j * .13 + f) * 3;
+                        Math.cos(
+                            j * .13 + f
+                        ) * 3;
 
                     wax(
 
@@ -3763,17 +3648,81 @@ function createBackgroundFrames(W, H) {
                         9
 
                     );
-
                 }
-
             }
 
             return b;
-
         }
+    );
+}
 
+
+/* ==========================================
+   タイトル文字を画像化して軽量化
+========================================== */
+
+function createLetterSprite(letter) {
+
+    const sprite =
+        document.createElement("canvas");
+
+    const pad = 18;
+
+    const coordinates = letter.segments.flatMap(
+        s => [
+            [s.x1,s.y1],
+            [s.x2,s.y2]
+        ]
     );
 
+    if (!coordinates.length) {
+
+        sprite.width = 1;
+
+        sprite.height = 1;
+
+        return {
+            sprite,
+            left:0,
+            top:0,
+            width:1,
+            height:1
+        };
+    }
+
+    const left =
+        Math.min(...coordinates.map(p => p[0])) - pad;
+
+    const top =
+        Math.min(...coordinates.map(p => p[1])) - pad;
+
+    const right =
+        Math.max(...coordinates.map(p => p[0])) + pad;
+
+    const bottom =
+        Math.max(...coordinates.map(p => p[1])) + pad;
+
+    const width = Math.ceil(right - left);
+
+    const height = Math.ceil(bottom - top);
+
+    sprite.width =
+        Math.ceil(width * DRAW_RATIO);
+
+    sprite.height =
+        Math.ceil(height * DRAW_RATIO);
+
+    const g = sprite.getContext("2d");
+
+    g.scale(DRAW_RATIO,DRAW_RATIO);
+
+    g.translate(-left,-top);
+
+    drawLetter(g,letter);
+
+    return {
+        sprite,left,top,width,height
+    };
 }
 
 
@@ -3791,36 +3740,42 @@ function createIntroLetters() {
 
     return titleLetters.map(letter => {
 
-        const angle = r() * Math.PI * 2;
+        const angle =
+            r() * Math.PI * 2;
 
         const distance =
-
-            Math.max(W, H) *
-
+            Math.max(W,H) *
             (.45 + r() * .7);
 
         return {
 
             ...letter,
 
-            offsetX: Math.cos(angle) * distance,
+            ...createLetterSprite(letter),
 
-            offsetY: Math.sin(angle) * distance,
+            offsetX:
+                Math.cos(angle) * distance,
 
-            rotation: (r() - .5) * 8,
+            offsetY:
+                Math.sin(angle) * distance,
 
-            delay: 6.7 + r() * .8,
+            rotation:
+                (r() - .5) * 8,
 
-            duration: 1.1 + r() * .4,
+            delay:
+                6.7 + r() * .8,
 
-            phase: r() * Math.PI * 2,
+            duration:
+                1.1 + r() * .4,
 
-            shake: 8 + r() * 15
+            phase:
+                r() * Math.PI * 2,
+
+            shake:
+                8 + r() * 15
 
         };
-
     });
-
 }
 
 function drawIntroLetters(time) {
@@ -3829,30 +3784,16 @@ function drawIntroLetters(time) {
 
     const H = window.innerHeight;
 
-    const ratio = Math.min(
-
-        window.devicePixelRatio || 1,
-
-        2
-
-    );
+    const ratio = DRAW_RATIO;
 
     introCtx.setTransform(
-
-        ratio, 0,
-
-        0, ratio,
-
-        0, 0
-
+        ratio,0,0,ratio,0,0
     );
 
-    introCtx.clearRect(0, 0, W, H);
+    introCtx.clearRect(0,0,W,H);
 
     const titleRect =
-
         document.getElementById("rawtitle")
-
             .getBoundingClientRect();
 
     for (const letter of introLetters) {
@@ -3874,9 +3815,7 @@ function drawIntroLetters(time) {
         const shakeX =
 
             Math.sin(
-
                 time * 49 + letter.phase
-
             ) *
 
             letter.shake *
@@ -3886,9 +3825,7 @@ function drawIntroLetters(time) {
         const shakeY =
 
             Math.cos(
-
                 time * 37 + letter.phase
-
             ) *
 
             letter.shake *
@@ -3920,25 +3857,35 @@ function drawIntroLetters(time) {
             letter.rotation * remaining +
 
             Math.sin(
-
                 time * 27 + letter.phase
-
             ) *
 
             remaining * .25;
 
         introCtx.save();
 
-        introCtx.translate(x, y);
+        introCtx.translate(x,y);
 
         introCtx.rotate(rotation);
 
-        drawLetter(introCtx, letter);
+        // 粒子を毎回描かず、生成済みの文字を使う
+
+        introCtx.drawImage(
+
+            letter.sprite,
+
+            letter.left,
+
+            letter.top,
+
+            letter.width,
+
+            letter.height
+
+        );
 
         introCtx.restore();
-
     }
-
 }
 
 
@@ -3953,22 +3900,17 @@ function revealPage() {
     pageRevealed = true;
 
     document.body.classList.remove(
-
         "intro-running"
-
     );
 
     introCanvas.classList.add("finished");
 
     daylightLayer.style.opacity = "1";
-
 }
 
 function finishIntro() {
 
     introActive = false;
-
-    introProgress = 1;
 
     revealPage();
 
@@ -3980,42 +3922,17 @@ function finishIntro() {
 
     memoryController?.abort();
 
-    introCtx.setTransform(1, 0, 0, 1, 0, 0);
-
-    introCtx.clearRect(
-
-        0,
-
-        0,
-
-        introCanvas.width,
-
-        introCanvas.height
-
-    );
-
-    memoryCtx.setTransform(1, 0, 0, 1, 0, 0);
-
-    memoryCtx.clearRect(
-
-        0,
-
-        0,
-
-        memoryCanvas.width,
-
-        memoryCanvas.height
-
-    );
-
-    // 画像のメモリを解放
+    // OP終了後、画像とCanvasのメモリを解放
 
     for (const fragment of memoryImages) {
 
-        fragment.image.onload = null;
+        if (fragment.image) {
 
-        fragment.image.onerror = null;
+            if (!fragment.ready && !fragment.failed) {
+                fragment.image.removeAttribute("src");
+            }
 
+        }
     }
 
     memoryImages = [];
@@ -4023,6 +3940,10 @@ function finishIntro() {
     settledMemories = [];
 
     activeMemories = [];
+
+    introLetters = [];
+
+    worms = [];
 
     stackCanvas.width = 1;
 
@@ -4032,12 +3953,19 @@ function finishIntro() {
 
     memoryCanvas.height = 1;
 
+    introCanvas.width = 1;
+
+    introCanvas.height = 1;
+
     daylightLayer.style.opacity = "1";
 
     drawCrayonPlayer(1);
 
     lastFrame = -1;
 
+    // スマホではここで初めてYouTubeを読み込む
+
+    loadYouTubeAPI();
 }
 
 
@@ -4051,9 +3979,9 @@ function setup() {
 
         1,
 
-        1280 /
+        BACKGROUND_LIMIT /
 
-        Math.max(innerWidth, innerHeight)
+        Math.max(innerWidth,innerHeight)
 
     );
 
@@ -4077,48 +4005,55 @@ function setup() {
 
     canvas.height = H;
 
-    const ratio = Math.min(
-
-        window.devicePixelRatio || 1,
-
-        2
-
-    );
-
-    introCanvas.width =
-
-        Math.round(innerWidth * ratio);
-
-    introCanvas.height =
-
-        Math.round(innerHeight * ratio);
-
     if (introActive) {
+
+        introCanvas.width =
+            Math.round(innerWidth * DRAW_RATIO);
+
+        introCanvas.height =
+            Math.round(innerHeight * DRAW_RATIO);
 
         setupMemoryCanvas();
 
     }
 
-    strokes = createStrokes(W, H);
+    // 古い背景Canvasを解放
 
-    worms = createWorms(W, H);
+    for (const frame of frames) {
 
-    frames = createBackgroundFrames(W, H);
+        frame.width = 1;
 
-    lettering("rawtitle", [
+        frame.height = 1;
 
-        ["LIFE ZAP", 6, 43],
+    }
 
-        ["OPERATOR", 62, 43]
+    strokes = createStrokes(W,H);
+
+    if (introActive) {
+
+        worms = createWorms(W,H);
+
+    }
+
+    frames = createBackgroundFrames(W,H);
+
+    lettering("rawtitle",[
+
+        ["LIFE ZAP",6,43],
+
+        ["OPERATOR",62,43]
 
     ]);
 
-    introLetters = createIntroLetters();
+    if (introActive) {
+
+        introLetters = createIntroLetters();
+
+    }
 
     setSearchLabel(
 
         document.getElementById("search-label")
-
             .textContent.trim()
 
     );
@@ -4138,13 +4073,11 @@ function setup() {
                 : 1
 
         );
-
     }
 
     lastFrame = -1;
 
     lastIntroFrame = -1;
-
 }
 
 
@@ -4161,26 +4094,17 @@ function animateIntro(now) {
     }
 
     const time =
-
         (now - introStart) / 1000;
 
-    introProgress =
-
-        clamp(time / INTRO_DURATION);
-
     const frameNumber =
-
         Math.floor(time * INTRO_FPS);
 
     const steppedTime =
-
         frameNumber / INTRO_FPS;
 
     const backgroundFrame =
-
-        Math.floor(time * 8) % 5;
-
-    // 光が差し込む
+        Math.floor(time * 8) %
+        backgroundFrameCount;
 
     daylightLayer.style.opacity = String(
 
@@ -4188,7 +4112,7 @@ function animateIntro(now) {
 
     );
 
-    // 記憶が中央に積み重なる
+    // 記憶の写真が中央に積み重なる
 
     drawOpeningMemories(time);
 
@@ -4210,9 +4134,7 @@ function animateIntro(now) {
 
             ctx.clearRect(
 
-                0,
-
-                0,
+                0,0,
 
                 canvas.width,
 
@@ -4226,17 +4148,13 @@ function animateIntro(now) {
 
                     frames[backgroundFrame],
 
-                    0,
-
-                    0
+                    0,0
 
                 );
-
             }
-
         }
 
-        // タイトル文字が集合
+        // タイトル文字の集合
 
         if (!pageRevealed) {
 
@@ -4255,7 +4173,6 @@ function animateIntro(now) {
         drawCrayonPlayer(playerProgress);
 
         lastIntroFrame = frameNumber;
-
     }
 
     // 記憶の束が消え、通常ページへ
@@ -4273,7 +4190,6 @@ function animateIntro(now) {
         finishIntro();
 
     }
-
 }
 
 
@@ -4283,19 +4199,21 @@ function animateIntro(now) {
 
 function animateNormal(now) {
 
+    const interval =
+        IS_MOBILE ? 160 : 125;
+
     const f = REDUCED_MOTION
 
         ? 0
 
-        : Math.floor(now / 125) % 5;
+        : Math.floor(now / interval) %
+          backgroundFrameCount;
 
     if (f !== lastFrame && frames[f]) {
 
         ctx.clearRect(
 
-            0,
-
-            0,
+            0,0,
 
             canvas.width,
 
@@ -4307,16 +4225,12 @@ function animateNormal(now) {
 
             frames[f],
 
-            0,
-
-            0
+            0,0
 
         );
 
         lastFrame = f;
-
     }
-
 }
 
 
@@ -4326,18 +4240,20 @@ function animateNormal(now) {
 
 function animate(now) {
 
-    if (introActive) {
+    if (!document.hidden) {
 
-        animateIntro(now);
+        if (introActive) {
 
-    } else {
+            animateIntro(now);
 
-        animateNormal(now);
+        } else {
 
+            animateNormal(now);
+
+        }
     }
 
     requestAnimationFrame(animate);
-
 }
 
 
@@ -4355,6 +4271,14 @@ if (REDUCED_MOTION) {
 
 }
 
+// PCでは従来通り先にYouTubeを読み込む
+
+if (!IS_MOBILE) {
+
+    loadYouTubeAPI();
+
+}
+
 syncBGM();
 
 requestAnimationFrame(animate);
@@ -4364,23 +4288,52 @@ requestAnimationFrame(animate);
    画面サイズ変更
 ========================================== */
 
-window.addEventListener("resize", () => {
+// スマホのアドレスバーの伸縮だけでは
+// 背景を再生成しないようにする
+
+let previousWidth = window.innerWidth;
+
+let previousHeight = window.innerHeight;
+
+window.addEventListener("resize",() => {
 
     clearTimeout(resizeTimer);
 
-    resizeTimer = setTimeout(
+    resizeTimer = setTimeout(() => {
 
-        setup,
+        const widthChanged =
+            Math.abs(
+                innerWidth - previousWidth
+            ) > 2;
 
-        180
+        const heightChanged =
+            Math.abs(
+                innerHeight - previousHeight
+            ) > 2;
 
-    );
+        if (IS_MOBILE && !widthChanged) {
+
+            return;
+
+        }
+
+        if (!widthChanged && !heightChanged) {
+
+            return;
+
+        }
+
+        previousWidth = innerWidth;
+
+        previousHeight = innerHeight;
+
+        setup();
+
+    },250);
 
 });
 
 </script>
-
-<script src="https://www.youtube.com/iframe_api"></script>
 
 </body>
 </html>
