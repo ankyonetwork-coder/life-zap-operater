@@ -77,7 +77,9 @@ body.intro-running {
     pointer-events: none;
 }
 
-/* 時間帯によって変化する光 */
+/* ==========================================
+   時間帯によって変化する光
+========================================== */
 
 #daylight-layer {
     position: fixed;
@@ -98,6 +100,7 @@ body.intro-running {
 #ambient-light {
     position: absolute;
     inset: -10%;
+
     background: radial-gradient(
         ellipse at var(--light-x) var(--light-y),
         rgba(var(--light-color),var(--light-strength)) 0%,
@@ -105,12 +108,14 @@ body.intro-running {
         rgba(var(--light-color),calc(var(--light-strength)*.16)) 48%,
         transparent 75%
     );
+
     animation: ambient-breath 24s ease-in-out infinite alternate;
 }
 
 #light-rays {
     position: absolute;
     inset: -15%;
+
     background: linear-gradient(
         var(--light-angle),
         transparent 10%,
@@ -119,18 +124,22 @@ body.intro-running {
         rgba(var(--light-color),calc(var(--light-strength)*.12)) 43%,
         transparent 65%
     );
+
     filter: blur(22px);
+
     animation: light-drift 32s ease-in-out infinite alternate;
 }
 
 #light-haze {
     position: absolute;
     inset: 0;
+
     background: radial-gradient(
         ellipse at var(--light-x) 25%,
         rgba(var(--light-color),calc(var(--light-strength)*.15)),
         transparent 65%
     );
+
     animation: haze-breath 18s ease-in-out infinite alternate;
 }
 
@@ -162,7 +171,7 @@ body.intro-running {
 }
 
 /* ==========================================
-   空気感・霧のレイヤー
+   輪郭のない霧・空気の層
 ========================================== */
 
 :root {
@@ -176,54 +185,43 @@ body.intro-running {
     pointer-events: none;
 }
 
-/* 紐の奥を通る霧 */
-
 #fog-back {
     z-index: 1;
 }
-
-/* 紐の手前を通る霧 */
 
 #fog-front {
     z-index: 2;
 }
 
+/*
+    画面よりも大きなグラデーションを使用。
+
+    霧の形を描くのではなく、
+    空間全体の濃淡だけが変化するようにする。
+*/
+
 .fog-bank {
     position: absolute;
     left: 0;
     top: 0;
+
     width: var(--w);
     height: var(--h);
+
     pointer-events: none;
 
-    background:
+    background: radial-gradient(
+        ellipse closest-side at 50% 50%,
 
-        radial-gradient(
-            ellipse at 24% 46%,
-            rgba(var(--fog-color),.37) 0%,
-            rgba(var(--fog-color),.17) 28%,
-            transparent 65%
-        ),
-
-        radial-gradient(
-            ellipse at 63% 30%,
-            rgba(var(--fog-color),.32) 0%,
-            rgba(var(--fog-color),.12) 36%,
-            transparent 72%
-        ),
-
-        radial-gradient(
-            ellipse at 77% 61%,
-            rgba(var(--fog-color),.36) 0%,
-            rgba(var(--fog-color),.15) 24%,
-            transparent 65%
-        ),
-
-        radial-gradient(
-            ellipse at 45% 70%,
-            rgba(var(--fog-color),.21) 0%,
-            transparent 70%
-        );
+        rgba(var(--fog-color),.22) 0%,
+        rgba(var(--fog-color),.19) 15%,
+        rgba(var(--fog-color),.14) 30%,
+        rgba(var(--fog-color),.09) 45%,
+        rgba(var(--fog-color),.045) 60%,
+        rgba(var(--fog-color),.018) 75%,
+        rgba(var(--fog-color),.004) 90%,
+        transparent 100%
+    );
 
     animation:
         fog-travel
@@ -235,12 +233,11 @@ body.intro-running {
     will-change: transform, opacity;
 }
 
-/* ゆっくり画面内に入り、形を変えながら抜けていく */
-
 @keyframes fog-travel {
 
     0% {
         opacity: 0;
+
         transform:
             translate3d(var(--sx),var(--sy),0)
             rotate(var(--r1))
@@ -256,7 +253,9 @@ body.intro-running {
     }
 
     100% {
+
         opacity: 0;
+
         transform:
             translate3d(var(--ex),var(--ey),0)
             rotate(var(--r2))
@@ -264,7 +263,9 @@ body.intro-running {
     }
 }
 
-/* タイトル */
+/* ==========================================
+   タイトル
+========================================== */
 
 .site-title {
     margin: 16px auto;
@@ -288,7 +289,9 @@ body.intro-running {
     white-space: nowrap;
 }
 
-/* クレヨン動画プレイヤー */
+/* ==========================================
+   クレヨン動画プレイヤー
+========================================== */
 
 .video-wrapper {
     position: relative;
@@ -389,7 +392,9 @@ body.intro-running {
     margin-bottom: 20px;
 }
 
-/* ボタン */
+/* ==========================================
+   ボタン
+========================================== */
 
 button {
     appearance: none;
@@ -458,7 +463,9 @@ button:focus-visible {
     pointer-events: none;
 }
 
-/* 折りたたみ式説明文 */
+/* ==========================================
+   折りたたみ式説明文
+========================================== */
 
 .description-panel {
     width: 100%;
@@ -550,7 +557,9 @@ button:focus-visible {
     line-height: 1.8;
 }
 
-/* フッター */
+/* ==========================================
+   フッター
+========================================== */
 
 .site-footer {
     width: 100%;
@@ -651,7 +660,9 @@ button:focus-visible {
     opacity: .78;
 }
 
-/* スマートフォン */
+/* ==========================================
+   スマートフォン
+========================================== */
 
 @media (max-width: 480px) {
 
@@ -761,15 +772,15 @@ body.mobile-mode #light-haze {
     <canvas id="rawsound" aria-hidden="true"></canvas>
 </button>
 
-<!-- 奥の霧 -->
+<!-- 遠景の霧 -->
 
 <div id="fog-back" class="fog-layer" aria-hidden="true"></div>
 
-<!-- 奥行きのある紐 -->
+<!-- 奥行きのあるクレヨンの紐 -->
 
 <canvas id="crayon-canvas" aria-hidden="true"></canvas>
 
-<!-- 手前の霧 -->
+<!-- 近景の霧 -->
 
 <div id="fog-front" class="fog-layer" aria-hidden="true"></div>
 
@@ -995,14 +1006,14 @@ const MEMORY_SETTLE_DURATION = .38;
 const DEBUG_HOUR = null;
 const LIGHT_INTENSITY = 1.0;
 
-/* 霧の濃さ */
+/* 霧の濃度 */
 
-const FOG_OPACITY = 1.0;
+const FOG_OPACITY = .8;
 
-/* 霧が画面を通過する時間（秒） */
+/* 霧の通過時間 */
 
-const FOG_MIN_DURATION = 38;
-const FOG_MAX_DURATION = 76;
+const FOG_MIN_DURATION = 60;
+const FOG_MAX_DURATION = 120;
 
 let introActive = !REDUCED_MOTION;
 let introStart = null;
@@ -1015,7 +1026,7 @@ function clamp(v,min = 0,max = 1) {
 }
 
 function lerp(a,b,t) {
-    return a + (b-a)*t;
+    return a+(b-a)*t;
 }
 
 function smooth(v) {
@@ -1031,7 +1042,7 @@ function rng(seed) {
 }
 
 /* ==========================================
-   ランダムに流れていく霧
+   境界のない霧の生成
 ========================================== */
 
 function createFogBank(layer,initial = false) {
@@ -1044,16 +1055,21 @@ function createFogBank(layer,initial = false) {
 
     const front = layer.id === "fog-front";
 
-    const w = random(78,132);
-    const h = random(22,47);
+    /*
+        画面よりもはるかに大きい霧。
+
+        霧全体が画面内に収まることを避け、
+        形状が認識できないようにする。
+    */
+
+    const w = random(180,260);
+    const h = random(90,150);
 
     const direction = Math.random();
 
     let sx,sy,ex,ey;
 
     if (direction < .43) {
-
-        // 左から右へ
 
         sx = -w-20;
         ex = 120;
@@ -1063,8 +1079,6 @@ function createFogBank(layer,initial = false) {
 
     } else if (direction < .86) {
 
-        // 右から左へ
-
         sx = 120;
         ex = -w-20;
 
@@ -1073,8 +1087,6 @@ function createFogBank(layer,initial = false) {
 
     } else if (direction < .93) {
 
-        // 上から下へ
-
         sy = -h-20;
         ey = 120;
 
@@ -1082,8 +1094,6 @@ function createFogBank(layer,initial = false) {
         ex = sx+random(-32,32);
 
     } else {
-
-        // 下から上へ
 
         sy = 120;
         ey = -h-20;
@@ -1105,28 +1115,28 @@ function createFogBank(layer,initial = false) {
         random(
             front ? .30 : .22,
             front ? .57 : .43
-        ) * FOG_OPACITY
+        )*FOG_OPACITY
     );
 
     const values = {
 
-        "--w": w+"vw",
-        "--h": h+"vh",
+        "--w":w+"vw",
+        "--h":h+"vh",
 
-        "--sx": sx+"vw",
-        "--sy": sy+"vh",
+        "--sx":sx+"vw",
+        "--sy":sy+"vh",
 
-        "--ex": ex+"vw",
-        "--ey": ey+"vh",
+        "--ex":ex+"vw",
+        "--ey":ey+"vh",
 
-        "--r1": r1+"deg",
-        "--r2": r2+"deg",
+        "--r1":r1+"deg",
+        "--r2":r2+"deg",
 
-        "--a": opacity,
+        "--a":opacity,
 
-        "--duration": duration+"s",
+        "--duration":duration+"s",
 
-        "--delay": (
+        "--delay":(
             initial
                 ? -duration*random(.25,.72)
                 : random(0,9)
@@ -1137,9 +1147,6 @@ function createFogBank(layer,initial = false) {
     for (const [key,value] of Object.entries(values)) {
         el.style.setProperty(key,String(value));
     }
-
-    // 霧が画面から抜けたら、
-    // 異なる位置・速度・形状の霧を再生成する。
 
     el.addEventListener("animationend",() => {
 
@@ -1227,8 +1234,10 @@ function getLightState(hour) {
             hour >= lightTimeline[i].hour &&
             hour < lightTimeline[i+1].hour
         ) {
+
             start = lightTimeline[i];
             end = lightTimeline[i+1];
+
             break;
         }
     }
@@ -1281,7 +1290,7 @@ function updateDaylight() {
         light.angle+"deg"
     );
 
-    // 時間帯の光が霧にも反映される。
+    // 霧も時間帯の光に合わせて微妙に色が変化する。
 
     const fogColor = light.color.map(
         v => Math.round(158+v*.33)
@@ -1495,10 +1504,12 @@ async function loadOpeningMemories() {
     } catch (error) {
 
         if (error.name !== "AbortError") {
+
             console.warn(
                 "Opening memories could not be loaded.",
                 error
             );
+
         }
 
     } finally {
@@ -1557,11 +1568,13 @@ function drawMemoryCard(g,fragment,progress) {
     const width = baseWidth*fragment.size*(1.08-.08*p);
     const height = width*9/16;
 
-    const x = memoryWidth/2+
+    const x =
+        memoryWidth/2+
         fragment.offsetX*baseWidth+
         fragment.entryX*baseWidth*remaining;
 
-    const y = memoryHeight/2+
+    const y =
+        memoryHeight/2+
         fragment.offsetY*baseWidth+
         fragment.entryY*baseWidth*remaining;
 
@@ -1573,8 +1586,7 @@ function drawMemoryCard(g,fragment,progress) {
     g.translate(x,y);
     g.rotate(rotation);
 
-    g.globalAlpha =
-        MEMORY_OPACITY*smooth(progress/.75);
+    g.globalAlpha = MEMORY_OPACITY*smooth(progress/.75);
 
     if (!IS_MOBILE) {
 
@@ -1586,6 +1598,7 @@ function drawMemoryCard(g,fragment,progress) {
     } else {
 
         g.fillStyle = "rgba(0,0,0,.25)";
+
         g.fillRect(
             -width/2+2,
             -height/2+3,
@@ -1597,6 +1610,7 @@ function drawMemoryCard(g,fragment,progress) {
 
     const sourceWidth = img.naturalWidth;
     const sourceHeight = img.naturalHeight;
+
     const targetRatio = 16/9;
 
     let sx = 0;
@@ -1617,7 +1631,9 @@ function drawMemoryCard(g,fragment,progress) {
     }
 
     g.imageSmoothingEnabled = true;
-    g.imageSmoothingQuality = IS_MOBILE ? "low" : "medium";
+
+    g.imageSmoothingQuality =
+        IS_MOBILE ? "low" : "medium";
 
     g.drawImage(
         img,
@@ -1685,7 +1701,6 @@ function drawOpeningMemories(time) {
 
         settledMemories.push(fragment);
         activeMemories.shift();
-
     }
 
     const fade = 1-smooth(
@@ -1756,7 +1771,8 @@ function updateSoundButton() {
                 ? "sound START"
                 : "sound ON";
 
-    document.getElementById("sound-label").textContent = label;
+    document.getElementById("sound-label").textContent =
+        label;
 
     soundToggle.setAttribute(
         "aria-pressed",
@@ -1780,8 +1796,11 @@ function syncBGM() {
     if (playPending) return;
 
     if (!bgm.paused) {
+
         autoplayBlocked = false;
+
         updateSoundButton();
+
         return;
     }
 
@@ -1831,6 +1850,7 @@ function syncBGM() {
             } else if (error.name !== "AbortError") {
 
                 audioError = true;
+
                 console.error("BGM:",error);
 
             }
@@ -1863,7 +1883,9 @@ bgm.querySelector("source").addEventListener("error",() => {
 bgm.addEventListener("playing",() => {
 
     if (!soundEnabled || videoPlaying) {
+
         bgm.pause();
+
         return;
     }
 
@@ -2317,6 +2339,7 @@ function drawLetterRow(
     for (const letter of letters) {
 
         g.save();
+
         g.translate(letter.x,letter.y);
 
         drawLetter(g,letter);
@@ -2368,7 +2391,7 @@ function lettering(id,rows) {
 }
 
 /* ==========================================
-   雑に描かれたクレヨンの丸枠
+   クレヨンの丸い囲い
 ========================================== */
 
 function drawRoughOval(g,W,H,r,small) {
@@ -2409,7 +2432,6 @@ function drawRoughOval(g,W,H,r,small) {
             cy+px*Math.sin(rotation)+py*Math.cos(rotation);
 
         points.push([x,y]);
-
     }
 
     for (let i=0;i<points.length-1;i++) {
@@ -2572,14 +2594,11 @@ function createPlayerDrawing() {
                 (i/fillCount)*H*1.4+
                 (r()-.5)*H*.28;
 
-            const x =
-                -W*.16+r()*W*.34;
+            const x = -W*.16+r()*W*.34;
 
-            const endX =
-                W*.72+r()*W*.45;
+            const endX = W*.72+r()*W*.45;
 
-            const endY =
-                y-H*.2+(r()-.5)*H*.4;
+            const endY = y-H*.2+(r()-.5)*H*.4;
 
             fillStrokes.push({
 
@@ -2686,14 +2705,21 @@ function createPlayerDrawing() {
     for (const line of extraLines) {
 
         outlineStrokes.push({
+
             x1:line[0],
             y1:line[1],
+
             x2:line[2],
             y2:line[3],
+
             width:3.5,
+
             color:"#ffffff",
+
             density:7,
+
             seed:Math.floor(frameRandom()*4294967296)
+
         });
     }
 
@@ -2961,13 +2987,12 @@ let resizeTimer;
 let lastFrame = -1;
 let lastIntroFrame = -1;
 
-const backgroundFrameCount = IS_MOBILE ? 4 : 5;
+const backgroundFrameCount =
+    IS_MOBILE ? 4 : 5;
 
 const DEPTH_STRENGTH = 1.0;
 
 const depthLayers = [
-
-    /* 遠景 */
 
     {
         name:"far",
@@ -2983,8 +3008,6 @@ const depthLayers = [
         density:7
     },
 
-    /* 中景 */
-
     {
         name:"mid",
         resolution:1,
@@ -2998,8 +3021,6 @@ const depthLayers = [
         zoom:.022,
         density:9
     },
-
-    /* 近景 */
 
     {
         name:"near",
@@ -3167,6 +3188,7 @@ function compositeDepth(surface,layer,time) {
     ctx.imageSmoothingEnabled = true;
 
     ctx.translate(W/2+dx,H/2+dy);
+
     ctx.scale(zoom,zoom);
 
     const {pad,resolution} = surface;
@@ -3243,17 +3265,22 @@ function createStrokes(W,H) {
         }
 
         return {
+
             pts,
+
             color:colors[i%colors.length],
+
             depth,
+
             width:(4+r()*10)*layer.width
+
         };
 
     });
 }
 
 /* ==========================================
-   芋虫のように集合するうねうね
+   芋虫のような動き
 ========================================== */
 
 function createWorms(W,H) {
@@ -3313,6 +3340,7 @@ function createWorms(W,H) {
             seed:183+i*31
 
         };
+
     });
 }
 
@@ -3464,7 +3492,7 @@ function drawCrawlingWorms(time) {
 }
 
 /* ==========================================
-   通常時の背景フレーム
+   背景フレームのキャッシュ
 ========================================== */
 
 function createBackgroundFrames(W,H) {
@@ -3479,7 +3507,8 @@ function createBackgroundFrames(W,H) {
             {length:backgroundFrameCount},
             (_,f) => {
 
-                const surface = createDepthSurface(layer,W,H);
+                const surface =
+                    createDepthSurface(layer,W,H);
 
                 clearDepthSurface(surface);
 
@@ -3616,7 +3645,7 @@ function createLetterSprite(letter) {
 }
 
 /* ==========================================
-   タイトル文字の集合アニメーション
+   タイトル文字の集合
 ========================================== */
 
 function createIntroLetters() {
@@ -3653,6 +3682,7 @@ function createIntroLetters() {
             shake:8+r()*15
 
         };
+
     });
 }
 
@@ -3664,6 +3694,7 @@ function drawIntroLetters(time) {
     const ratio = DRAW_RATIO;
 
     introCtx.setTransform(ratio,0,0,ratio,0,0);
+
     introCtx.clearRect(0,0,W,H);
 
     const titleRect =
@@ -3679,6 +3710,7 @@ function drawIntroLetters(time) {
         );
 
         const p = smooth(raw);
+
         const remaining = 1-p;
 
         const shakeX =
@@ -3791,9 +3823,6 @@ function finishIntro() {
     lastFrame = -1;
 
     loadYouTubeAPI();
-
-    // 霧のアニメーションは終了せず、
-    // 通常画面でもそのまま流れ続ける。
 }
 
 /* ==========================================
@@ -3838,14 +3867,18 @@ function setup() {
     for (const entry of frames) {
 
         for (const frame of entry.cached) {
+
             releaseDepthSurface(frame);
+
         }
     }
 
     strokes = createStrokes(W,H);
 
     if (introActive) {
+
         worms = createWorms(W,H);
+
     }
 
     frames = createBackgroundFrames(W,H);
@@ -3856,7 +3889,9 @@ function setup() {
     ]);
 
     if (introActive) {
+
         introLetters = createIntroLetters();
+
     }
 
     setSearchLabel(
@@ -3885,7 +3920,9 @@ function setup() {
 function animateIntro(now) {
 
     if (introStart === null) {
+
         introStart = now;
+
     }
 
     const time = (now-introStart)/1000;
@@ -3915,7 +3952,9 @@ function animateIntro(now) {
         }
 
         if (!pageRevealed) {
+
             drawIntroLetters(steppedTime);
+
         }
 
         const playerProgress = clamp(
@@ -3925,6 +3964,7 @@ function animateIntro(now) {
         drawCrayonPlayer(playerProgress);
 
         lastIntroFrame = frameNumber;
+
     }
 
     if (time >= 9 && !pageRevealed) {
@@ -3943,7 +3983,7 @@ function animateIntro(now) {
 }
 
 /* ==========================================
-   通常時のうねうね
+   通常時の背景アニメーション
 ========================================== */
 
 function animateNormal(now) {
@@ -3994,11 +4034,15 @@ loadOpeningMemories();
 setup();
 
 if (REDUCED_MOTION) {
+
     finishIntro();
+
 }
 
 if (!IS_MOBILE) {
+
     loadYouTubeAPI();
+
 }
 
 syncBGM();
@@ -4037,15 +4081,23 @@ window.addEventListener("resize",() => {
 });
 
 /*
-   霧の設定：
-   FOG_OPACITY       霧の濃さ
-   FOG_MIN_DURATION  最短の通過時間（秒）
-   FOG_MAX_DURATION  最長の通過時間（秒）
+    霧の調整値
 
-   既存のWorker、BGM、OP、動画プレイヤーを維持。
-   霧はCSSアニメーションで描画し、
-   スマートフォンでは表示する霧の数を減らす。
-   実機での描画速度・見え方は未確認。
+    FOG_OPACITY       = .8
+    FOG_MIN_DURATION  = 60
+    FOG_MAX_DURATION  = 120
+
+    霧の大きさ：
+    横幅 180〜260vw
+    高さ 90〜150vh
+
+    霧の輪郭が認識されないように、
+    大きさとグラデーションを変更。
+
+    動画の収集システム、BGM、OP、
+    クレヨンプレイヤー、紐の奥行きは維持。
+
+    実機での霧の見え方・描画速度は未確認。
 */
 
 </script>
