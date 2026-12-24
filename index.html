@@ -78,7 +78,7 @@ body.intro-running {
 }
 
 /* ==========================================
-   時間帯によって変化する光
+   時間帯によって変化する自然光
 ========================================== */
 
 #daylight-layer {
@@ -171,7 +171,7 @@ body.intro-running {
 }
 
 /* ==========================================
-   輪郭のない霧・空気の層
+   輪郭のない霧
 ========================================== */
 
 :root {
@@ -193,13 +193,6 @@ body.intro-running {
     z-index: 2;
 }
 
-/*
-    画面よりも大きなグラデーションを使用。
-
-    霧の形を描くのではなく、
-    空間全体の濃淡だけが変化するようにする。
-*/
-
 .fog-bank {
     position: absolute;
     left: 0;
@@ -212,7 +205,6 @@ body.intro-running {
 
     background: radial-gradient(
         ellipse closest-side at 50% 50%,
-
         rgba(var(--fog-color),.22) 0%,
         rgba(var(--fog-color),.19) 15%,
         rgba(var(--fog-color),.14) 30%,
@@ -263,9 +255,7 @@ body.intro-running {
     }
 }
 
-/* ==========================================
-   タイトル
-========================================== */
+/* タイトル */
 
 .site-title {
     margin: 16px auto;
@@ -392,9 +382,7 @@ body.intro-running {
     margin-bottom: 20px;
 }
 
-/* ==========================================
-   ボタン
-========================================== */
+/* ボタン */
 
 button {
     appearance: none;
@@ -463,9 +451,7 @@ button:focus-visible {
     pointer-events: none;
 }
 
-/* ==========================================
-   折りたたみ式説明文
-========================================== */
+/* 折りたたみ式説明文 */
 
 .description-panel {
     width: 100%;
@@ -557,9 +543,7 @@ button:focus-visible {
     line-height: 1.8;
 }
 
-/* ==========================================
-   フッター
-========================================== */
+/* フッター */
 
 .site-footer {
     width: 100%;
@@ -647,7 +631,7 @@ button:focus-visible {
     outline-offset: 6px;
 }
 
-/* 奥行きのあるクレヨン背景 */
+/* クレヨン背景 */
 
 #crayon-canvas {
     position: fixed;
@@ -660,9 +644,7 @@ button:focus-visible {
     opacity: .78;
 }
 
-/* ==========================================
-   スマートフォン
-========================================== */
+/* スマートフォン */
 
 @media (max-width: 480px) {
 
@@ -772,19 +754,11 @@ body.mobile-mode #light-haze {
     <canvas id="rawsound" aria-hidden="true"></canvas>
 </button>
 
-<!-- 遠景の霧 -->
-
 <div id="fog-back" class="fog-layer" aria-hidden="true"></div>
-
-<!-- 奥行きのあるクレヨンの紐 -->
 
 <canvas id="crayon-canvas" aria-hidden="true"></canvas>
 
-<!-- 近景の霧 -->
-
 <div id="fog-front" class="fog-layer" aria-hidden="true"></div>
-
-<!-- OP -->
 
 <canvas id="memory-canvas" aria-hidden="true"></canvas>
 <canvas id="intro-canvas" aria-hidden="true"></canvas>
@@ -1006,14 +980,21 @@ const MEMORY_SETTLE_DURATION = .38;
 const DEBUG_HOUR = null;
 const LIGHT_INTENSITY = 1.0;
 
-/* 霧の濃度 */
+/* 霧の設定 */
 
 const FOG_OPACITY = .8;
-
-/* 霧の通過時間 */
-
 const FOG_MIN_DURATION = 60;
 const FOG_MAX_DURATION = 120;
+
+/*
+    紐の移動時間。
+
+    数値が大きいほど、
+    ゆっくりと画面を漂う。
+*/
+
+const STRAND_TRAVEL_MIN = 55;
+const STRAND_TRAVEL_MAX = 110;
 
 let introActive = !REDUCED_MOTION;
 let introStart = null;
@@ -1041,8 +1022,12 @@ function rng(seed) {
     };
 }
 
+function random(a,b) {
+    return a+Math.random()*(b-a);
+}
+
 /* ==========================================
-   境界のない霧の生成
+   輪郭のない霧
 ========================================== */
 
 function createFogBank(layer,initial = false) {
@@ -1051,16 +1036,7 @@ function createFogBank(layer,initial = false) {
 
     el.className = "fog-bank";
 
-    const random = (a,b) => a+Math.random()*(b-a);
-
     const front = layer.id === "fog-front";
-
-    /*
-        画面よりもはるかに大きい霧。
-
-        霧全体が画面内に収まることを避け、
-        形状が認識できないようにする。
-    */
 
     const w = random(180,260);
     const h = random(90,150);
@@ -1247,13 +1223,16 @@ function getLightState(hour) {
     );
 
     return {
+
         color:start.color.map(
             (v,i) => Math.round(lerp(v,end.color[i],p))
         ),
+
         strength:lerp(start.strength,end.strength,p),
         x:lerp(start.x,end.x,p),
         y:lerp(start.y,end.y,p),
         angle:lerp(start.angle,end.angle,p)
+
     };
 }
 
@@ -1289,8 +1268,6 @@ function updateDaylight() {
         "--light-angle",
         light.angle+"deg"
     );
-
-    // 霧も時間帯の光に合わせて微妙に色が変化する。
 
     const fogColor = light.color.map(
         v => Math.round(158+v*.33)
@@ -1336,6 +1313,7 @@ const stackCtx =
 let memoryImages = [];
 let settledMemories = [];
 let activeMemories = [];
+
 let memoryController = null;
 
 let memoryScale = 1;
@@ -1351,6 +1329,7 @@ let memoryInterval =
 function createMemoryFragment(memory,index) {
 
     return {
+
         id:memory.id,
         index,
         image:null,
@@ -1370,6 +1349,7 @@ function createMemoryFragment(memory,index) {
         entryRotation:(Math.random()-.5)*.18,
 
         startTime:0
+
     };
 }
 
@@ -1406,6 +1386,7 @@ function loadMemoryImage(fragment) {
             img.onerror = null;
 
             resolve();
+
         }
 
         const timeout = setTimeout(() => {
@@ -1586,7 +1567,8 @@ function drawMemoryCard(g,fragment,progress) {
     g.translate(x,y);
     g.rotate(rotation);
 
-    g.globalAlpha = MEMORY_OPACITY*smooth(progress/.75);
+    g.globalAlpha =
+        MEMORY_OPACITY*smooth(progress/.75);
 
     if (!IS_MOBILE) {
 
@@ -1701,6 +1683,7 @@ function drawOpeningMemories(time) {
 
         settledMemories.push(fragment);
         activeMemories.shift();
+
     }
 
     const fade = 1-smooth(
@@ -1727,7 +1710,7 @@ function drawOpeningMemories(time) {
 }
 
 /* ==========================================
-   YouTubeプレイヤー
+   YouTubeプレイヤー・BGM
 ========================================== */
 
 let lastVideoId = "";
@@ -1744,12 +1727,10 @@ const playerContainer =
 const videoPlaceholder =
     document.getElementById("video-placeholder");
 
-/* ==========================================
-   BGM
-========================================== */
-
 const bgm = document.getElementById("bgm");
-const soundToggle = document.getElementById("sound-toggle");
+
+const soundToggle =
+    document.getElementById("sound-toggle");
 
 let soundEnabled = true;
 let videoPlaying = false;
@@ -1946,9 +1927,7 @@ document.addEventListener("pointerup",unlockAudio);
 document.addEventListener("click",unlockAudio);
 document.addEventListener("keydown",unlockAudio);
 
-/* ==========================================
-   動画とBGMの同期
-========================================== */
+/* 動画再生とBGMの同期 */
 
 function handleVideoState(event) {
 
@@ -2379,7 +2358,6 @@ function lettering(id,rows) {
         for (const letter of letters) {
 
             g.save();
-
             g.translate(letter.x,letter.y);
 
             drawLetter(g,letter);
@@ -2959,7 +2937,7 @@ function drawCrayonPlayer(progress = 1) {
 }
 
 /* ==========================================
-   奥行きのあるクレヨン背景
+   奥行きのある背景
 ========================================== */
 
 const canvas =
@@ -2987,8 +2965,7 @@ let resizeTimer;
 let lastFrame = -1;
 let lastIntroFrame = -1;
 
-const backgroundFrameCount =
-    IS_MOBILE ? 4 : 5;
+const backgroundFrameCount = IS_MOBILE ? 4 : 5;
 
 const DEPTH_STRENGTH = 1.0;
 
@@ -3150,7 +3127,14 @@ function clearDepthSurface(surface) {
     );
 }
 
-function compositeDepth(surface,layer,time) {
+function compositeDepth(
+    surface,
+    layer,
+    time,
+    offsetX = 0,
+    offsetY = 0,
+    opacity = 1
+) {
 
     const W = canvas.width;
     const H = canvas.height;
@@ -3184,7 +3168,8 @@ function compositeDepth(surface,layer,time) {
 
     ctx.save();
 
-    ctx.globalAlpha = layer.alpha;
+    ctx.globalAlpha = layer.alpha*opacity;
+
     ctx.imageSmoothingEnabled = true;
 
     ctx.translate(W/2+dx,H/2+dy);
@@ -3193,13 +3178,37 @@ function compositeDepth(surface,layer,time) {
 
     const {pad,resolution} = surface;
 
-    ctx.drawImage(
-        surface.canvas,
-        -W/2-pad,
-        -H/2-pad,
-        surface.canvas.width/resolution,
-        surface.canvas.height/resolution
-    );
+    /*
+        通常画面では、一本ずつ個別に合成。
+
+        OPでは従来通り、
+        芋虫をレイヤー単位で合成する。
+    */
+
+    if (surface.left !== undefined) {
+
+        ctx.drawImage(
+            surface.canvas,
+
+            surface.left-W/2+offsetX,
+            surface.top-H/2+offsetY,
+
+            surface.canvas.width/resolution,
+            surface.canvas.height/resolution
+        );
+
+    } else {
+
+        ctx.drawImage(
+            surface.canvas,
+
+            -W/2-pad,
+            -H/2-pad,
+
+            surface.canvas.width/resolution,
+            surface.canvas.height/resolution
+        );
+    }
 
     ctx.restore();
 }
@@ -3280,7 +3289,7 @@ function createStrokes(W,H) {
 }
 
 /* ==========================================
-   芋虫のような動き
+   OPの芋虫
 ========================================== */
 
 function createWorms(W,H) {
@@ -3492,77 +3501,549 @@ function drawCrawlingWorms(time) {
 }
 
 /* ==========================================
-   背景フレームのキャッシュ
+   新機能：一本ずつ独立して漂う紐
+========================================== */
+
+/*
+    紐を一本ずつ小さなCanvasに描画する。
+
+    粒子を毎フレーム生成するのではなく、
+    描いておいた画像を移動させることで
+    スマートフォンの負荷を軽減する。
+*/
+
+function makeStrandSprite(stroke,layer,f) {
+
+    const pad = Math.ceil(
+        stroke.width*.8+
+        layer.wave*2+
+        10
+    );
+
+    const left = Math.floor(
+        Math.min(...stroke.pts.map(p => p[0]))-pad
+    );
+
+    const top = Math.floor(
+        Math.min(...stroke.pts.map(p => p[1]))-pad
+    );
+
+    const right = Math.ceil(
+        Math.max(...stroke.pts.map(p => p[0]))+pad
+    );
+
+    const bottom = Math.ceil(
+        Math.max(...stroke.pts.map(p => p[1]))+pad
+    );
+
+    const resolution = layer.resolution;
+
+    const sprite = document.createElement("canvas");
+
+    sprite.width = Math.max(
+        1,
+        Math.ceil((right-left)*resolution)
+    );
+
+    sprite.height = Math.max(
+        1,
+        Math.ceil((bottom-top)*resolution)
+    );
+
+    const g = sprite.getContext("2d");
+
+    g.setTransform(
+        resolution,0,
+        0,resolution,
+        -left*resolution,
+        -top*resolution
+    );
+
+    const r = rng(
+        183+stroke.index*101+f*17
+    );
+
+    for (let j=0;j<stroke.pts.length-1;j++) {
+
+        const p = stroke.pts[j];
+        const v = stroke.pts[j+1];
+
+        const a = depthOffset(layer,j,f);
+        const b = depthOffset(layer,j+1,f);
+
+        wax(
+            g,
+
+            p[0]+a[0],
+            p[1]+a[1],
+
+            v[0]+b[0],
+            v[1]+b[1],
+
+            stroke.width,
+            stroke.color,
+            r,
+            layer.density
+        );
+
+    }
+
+    return {
+        canvas:sprite,
+        resolution,
+        left,
+        top
+    };
+}
+
+/* 画面の外側の座標 */
+
+function strandEdge(strand,W,H,edge) {
+
+    const mx =
+        strand.halfW+Math.max(100,W*.13);
+
+    const my =
+        strand.halfH+Math.max(100,H*.13);
+
+    if (edge === 0) {
+
+        return [
+            -mx,
+            random(0,H)
+        ];
+
+    }
+
+    if (edge === 1) {
+
+        return [
+            W+mx,
+            random(0,H)
+        ];
+
+    }
+
+    if (edge === 2) {
+
+        return [
+            random(0,W),
+            -my
+        ];
+
+    }
+
+    return [
+        random(0,W),
+        H+my
+    ];
+}
+
+/* ==========================================
+   紐ごとのランダムな移動経路
+========================================== */
+
+function createStrandFlight(
+    strand,W,H,time,
+    initial = false
+) {
+
+    let from;
+    let to;
+
+    /*
+        70%は画面の外から外へ漂う。
+
+        残り30%は画面の途中で
+        ふわっと現れ、そのまま消えていく。
+    */
+
+    const crossing = Math.random()<.70;
+
+    if (initial) {
+
+        /*
+            OP終了直後は、
+            集合した場所から自然に動き始める。
+        */
+
+        from = [
+            strand.cx,
+            strand.cy
+        ];
+
+        if (crossing) {
+
+            to = strandEdge(
+                strand,W,H,
+                Math.floor(Math.random()*4)
+            );
+
+        } else {
+
+            to = [
+
+                from[0]+random(-W*.22,W*.22),
+
+                from[1]+random(-H*.20,H*.20)
+
+            ];
+
+        }
+
+    } else if (crossing) {
+
+        /*
+            上下左右のいずれかから現れて、
+            反対側の画面外へ抜ける。
+        */
+
+        const edge = Math.floor(Math.random()*4);
+
+        from = strandEdge(
+            strand,W,H,edge
+        );
+
+        to = strandEdge(
+            strand,W,H,edge^1
+        );
+
+    } else {
+
+        /*
+            画面の途中で発生する紐。
+
+            わずかに移動しながら、
+            徐々に透明になって消える。
+        */
+
+        from = [
+            random(W*.10,W*.90),
+            random(H*.10,H*.90)
+        ];
+
+        to = [
+
+            from[0]+random(-W*.22,W*.22),
+
+            from[1]+random(-H*.22,H*.22)
+
+        ];
+
+    }
+
+    /*
+        それぞれ異なる時間だけ待機することで、
+        一斉に現れたり消えたりしないようにする。
+    */
+
+    const delay = initial
+        ? random(0,20)
+        : random(.5,8);
+
+    /*
+        奥の紐は遅く、
+        手前の紐は少しだけ速く移動する。
+    */
+
+    const speedFactor = strand.depth === 0
+        ? 1.16
+        : strand.depth === 2 ? .85 : 1;
+
+    const duration =
+
+        random(
+            STRAND_TRAVEL_MIN,
+            STRAND_TRAVEL_MAX
+        )*
+
+        speedFactor*
+
+        (
+            initial
+                ? .72
+                : crossing ? 1 : .8
+        );
+
+    return {
+
+        from,
+        to,
+
+        start:time+delay,
+
+        duration,
+
+        initial,
+
+        phase:random(0,Math.PI*2)
+
+    };
+}
+
+/* ==========================================
+   紐の位置・透明度・漂い方
+========================================== */
+
+function getStrandPose(strand,time,W,H) {
+
+    if (REDUCED_MOTION || time <= 0) {
+
+        return {
+            x:0,
+            y:0,
+            alpha:1
+        };
+
+    }
+
+    let flight = strand.flight;
+
+    /*
+        消え切った紐は、
+        別の位置から再び現れる。
+    */
+
+    if (time >= flight.start+flight.duration) {
+
+        flight = createStrandFlight(
+            strand,W,H,time
+        );
+
+        strand.flight = flight;
+    }
+
+    const p = clamp(
+        (time-flight.start)/flight.duration
+    );
+
+    const eased = smooth(p);
+
+    const x =
+
+        lerp(
+            flight.from[0],
+            flight.to[0],
+            eased
+        )-
+
+        strand.cx;
+
+    const y =
+
+        lerp(
+            flight.from[1],
+            flight.to[1],
+            eased
+        )-
+
+        strand.cy;
+
+    /*
+        出現時は約24%の時間をかけて
+        徐々に不透明になる。
+
+        最後の32%の時間をかけて
+        ゆっくりと透明になって消える。
+    */
+
+    const fadeIn = flight.initial
+        ? 1
+        : smooth(p/.24);
+
+    const fadeOut =
+        1-smooth((p-.68)/.32);
+
+    /*
+        直線的な移動を避けるため、
+        かすかな風による揺らぎを加える。
+    */
+
+    const drift = Math.min(W,H)*.025;
+
+    const windX =
+
+        Math.sin(p*Math.PI)*
+
+        Math.sin(time*.12+flight.phase)*
+
+        drift;
+
+    const windY =
+
+        Math.sin(p*Math.PI)*
+
+        Math.cos(time*.10+flight.phase)*
+
+        drift;
+
+    return {
+
+        x:x+windX,
+
+        y:y+windY,
+
+        alpha:fadeIn*fadeOut
+
+    };
+}
+
+/* ==========================================
+   紐ごとの描画フレームを生成
 ========================================== */
 
 function createBackgroundFrames(W,H) {
 
-    return depthLayers.map((layer,depth) => ({
+    return depthLayers.map((layer,depth) => {
 
-        layer,
-        depth,
-        crawl:null,
+        const entry = {
 
-        cached:Array.from(
-            {length:backgroundFrameCount},
-            (_,f) => {
+            layer,
+            depth,
 
-                const surface =
-                    createDepthSurface(layer,W,H);
+            crawl:null,
 
-                clearDepthSurface(surface);
+            cached:[],
 
-                const g = surface.g;
+            floating:[]
 
-                const rr = rng(183+f*17+depth*101);
+        };
 
-                for (const s of strokes) {
+        for (let i=0;i<strokes.length;i++) {
 
-                    if (s.depth !== depth) continue;
+            const s = strokes[i];
 
-                    for (let j=0;j<s.pts.length-1;j++) {
+            if (s.depth !== depth) continue;
 
-                        const p = s.pts[j];
-                        const v = s.pts[j+1];
+            const sprites = Array.from(
 
-                        const a = depthOffset(layer,j,f);
-                        const b = depthOffset(layer,j+1,f);
+                {length:backgroundFrameCount},
 
-                        wax(
-                            g,
-                            p[0]+a[0],p[1]+a[1],
-                            v[0]+b[0],v[1]+b[1],
-                            s.width,
-                            s.color,
-                            rr,
-                            layer.density
-                        );
-                    }
-                }
+                (_,f) => makeStrandSprite(
+                    {...s,index:i},
+                    layer,
+                    f
+                )
 
-                return surface;
-            }
-        )
-    }));
+            );
+
+            const first = sprites[0];
+
+            const halfW =
+                first.canvas.width/
+                first.resolution/2;
+
+            const halfH =
+                first.canvas.height/
+                first.resolution/2;
+
+            const strand = {
+
+                sprites,
+
+                depth,
+
+                halfW,
+                halfH,
+
+                cx:first.left+halfW,
+
+                cy:first.top+halfH
+
+            };
+
+            strand.flight = createStrandFlight(
+
+                strand,
+
+                W,H,
+
+                0,
+
+                true
+
+            );
+
+            entry.floating.push(strand);
+
+            entry.cached.push(...sprites);
+
+        }
+
+        return entry;
+
+    });
 }
+
+/* ==========================================
+   通常時：空間を漂う紐
+========================================== */
 
 function drawDepthBackground(time) {
 
-    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.clearRect(
+        0,0,
+        canvas.width,
+        canvas.height
+    );
 
     updateDepthPointer();
 
+    const elapsed = Math.max(0,time-8.5);
+
+    const W = canvas.width;
+    const H = canvas.height;
+
+    /*
+        遠景から近景の順に描画。
+
+        紐の位置・透明度・出現時間は
+        一本ずつ独立している。
+    */
+
     for (const entry of frames) {
 
-        const f = depthFrame(entry.layer,time);
+        const f = depthFrame(
+            entry.layer,time
+        );
 
-        const surface = entry.cached[f];
+        for (const strand of entry.floating) {
 
-        if (surface) {
-            compositeDepth(surface,entry.layer,time);
+            const pose = getStrandPose(
+
+                strand,
+
+                elapsed,
+
+                W,H
+
+            );
+
+            if (pose.alpha < .004) continue;
+
+            const sprite = strand.sprites[f];
+
+            compositeDepth(
+
+                sprite,
+
+                entry.layer,
+
+                time,
+
+                pose.x,
+
+                pose.y,
+
+                pose.alpha
+
+            );
+
         }
     }
 }
+
+/* キャッシュの解放 */
 
 function releaseDepthSurface(surface) {
 
@@ -3635,6 +4116,7 @@ function createLetterSprite(letter) {
     const g = sprite.getContext("2d");
 
     g.scale(DRAW_RATIO,DRAW_RATIO);
+
     g.translate(-left,-top);
 
     drawLetter(g,letter);
@@ -3914,7 +4396,7 @@ function setup() {
 }
 
 /* ==========================================
-   11秒間のオープニング
+   オープニングアニメーション
 ========================================== */
 
 function animateIntro(now) {
@@ -4081,23 +4563,19 @@ window.addEventListener("resize",() => {
 });
 
 /*
-    霧の調整値
+    今回の変更
 
-    FOG_OPACITY       = .8
-    FOG_MIN_DURATION  = 60
-    FOG_MAX_DURATION  = 120
+    ・32本の紐を独立してアニメーション
+    ・出現位置、消える位置、速度、待機時間をランダム化
+    ・画面の途中から透明度を上げながら出現
+    ・徐々に透明になって消失
+    ・上下左右から画面内に入ってくる
+    ・画面外へゆっくり抜けていく
+    ・遠景の紐は遅く、近景の紐は少し速く移動
+    ・従来のクレヨンの質感と奥行き、霧を維持
 
-    霧の大きさ：
-    横幅 180〜260vw
-    高さ 90〜150vh
-
-    霧の輪郭が認識されないように、
-    大きさとグラデーションを変更。
-
-    動画の収集システム、BGM、OP、
-    クレヨンプレイヤー、紐の奥行きは維持。
-
-    実機での霧の見え方・描画速度は未確認。
+    描画処理と紐の再生成処理は簡易テスト済み。
+    実機での見え方や動作速度は未確認。
 */
 
 </script>
